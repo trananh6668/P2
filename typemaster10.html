@@ -3,38 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TypeMaster 10 Pro</title>
+  <title>TypeMaster 10 Pro — Luyện Gõ 10 Ngón Chuyên Nghiệp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & THEME SYSTEM (Dark Pro + Light Clean, Zero Dependencies)
+       1. DESIGN TOKENS & THEME SYSTEM (Obsidian Studio Dark + Porcelain Light)
        ========================================================================== */
     :root {
-      --bg-base: #070b14;
-      --bg-surface: #0e1627;
-      --bg-elevated: #162137;
-      --bg-card: #111a2d;
-      --bg-hover: #1d2b45;
-      --bg-topbar: rgba(9, 14, 26, 0.88);
-      --bg-stage: #090f1d;
-      --bg-kb: #0a101f;
-      --bg-key: #162034;
-      --border: #22314a;
-      --border-strong: #324667;
+      --bg-base: #060a13;
+      --bg-surface: #0c1322;
+      --bg-elevated: #141e33;
+      --bg-card: rgba(15, 23, 42, 0.86);
+      --bg-card-solid: #0f172a;
+      --bg-hover: #1b2944;
+      --bg-topbar: rgba(6, 10, 19, 0.84);
+      --bg-stage: #080d1a;
+      --bg-kb: #0b1120;
+      --bg-kb-rim: rgba(148, 163, 184, 0.14);
+      --bg-key: #182338;
+      --bg-key-top: #202e48;
+      --bg-key-bottom: #121b2d;
+      --key-skirt: #090e1a;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --glass-highlight: rgba(255, 255, 255, 0.045);
 
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
-      --char-idle: #64748b;
+      --char-idle: #5b6b84;
 
       --accent: #38bdf8;
       --accent-strong: #0284c7;
-      --accent-glow: rgba(56, 189, 248, 0.35);
+      --accent-glow: rgba(56, 189, 248, 0.36);
+      --indigo: #818cf8;
       --success: #22c55e;
       --success-text: #4ade80;
-      --success-bg: rgba(34, 197, 94, 0.16);
+      --success-bg: rgba(34, 197, 94, 0.14);
       --danger: #f43f5e;
       --danger-text: #fda4af;
-      --danger-bg: rgba(244, 63, 94, 0.24);
+      --danger-bg: rgba(244, 63, 94, 0.22);
       --warning: #f59e0b;
       --warning-text: #fde68a;
       --warning-bg: rgba(245, 158, 11, 0.16);
@@ -50,35 +60,51 @@
       --f-rr: #a78bfa;
       --f-rp: #f472b6;
 
-      --palm-fill: #131e33;
-      --palm-stroke: #334666;
-      --finger-fill: #1a2740;
-      --finger-nail: rgba(255, 255, 255, 0.14);
+      /* Anatomical Hand Surface Tokens */
+      --palm-fill: #152139;
+      --palm-fill-deep: #0d1526;
+      --palm-stroke: #3b4f73;
+      --finger-fill: #1b2944;
+      --finger-fill-deep: #121c31;
+      --finger-nail: rgba(255, 255, 255, 0.18);
       --finger-label: #cbd5e1;
 
-      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      /* Translucent Overlay Hand Tokens */
+      --ov-palm-fill: rgba(148, 163, 184, 0.11);
+      --ov-palm-stroke: rgba(148, 163, 184, 0.26);
+      --ov-finger-idle-op: 0.16;
+      --ov-finger-active-op: 0.44;
+      --ov-wrist-bg: linear-gradient(180deg, rgba(19, 29, 49, 0.92), rgba(10, 16, 30, 0.96));
+
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "Fira Code", Menlo, Consolas, monospace;
 
       --radius-sm: 8px;
       --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
-      --shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.6);
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.46);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.65);
     }
 
     [data-theme="light"] {
-      --bg-base: #f1f5f9;
+      --bg-base: #eef3f9;
       --bg-surface: #f8fafc;
       --bg-elevated: #e2e8f0;
-      --bg-card: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-solid: #ffffff;
       --bg-hover: #dbeafe;
-      --bg-topbar: rgba(255, 255, 255, 0.9);
+      --bg-topbar: rgba(255, 255, 255, 0.88);
       --bg-stage: #ffffff;
-      --bg-kb: #e2e8f0;
+      --bg-kb: #d7e0ec;
+      --bg-kb-rim: rgba(15, 23, 42, 0.12);
       --bg-key: #ffffff;
-      --border: #cbd5e1;
-      --border-strong: #94a3b8;
+      --bg-key-top: #ffffff;
+      --bg-key-bottom: #f1f5f9;
+      --key-skirt: #b4c2d4;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.7);
 
       --text-primary: #0f172a;
       --text-secondary: #475569;
@@ -87,26 +113,35 @@
 
       --accent: #0284c7;
       --accent-strong: #0369a1;
-      --accent-glow: rgba(2, 132, 199, 0.25);
+      --accent-glow: rgba(2, 132, 199, 0.24);
+      --indigo: #4f46e5;
       --success: #16a34a;
       --success-text: #15803d;
       --success-bg: rgba(22, 163, 74, 0.12);
       --danger: #e11d48;
       --danger-text: #be123c;
-      --danger-bg: rgba(225, 29, 72, 0.14);
+      --danger-bg: rgba(225, 29, 72, 0.13);
       --warning: #d97706;
       --warning-text: #92400e;
       --warning-bg: rgba(217, 119, 6, 0.14);
 
       --palm-fill: #e2e8f0;
+      --palm-fill-deep: #cbd5e1;
       --palm-stroke: #94a3b8;
       --finger-fill: #f8fafc;
-      --finger-nail: rgba(15, 23, 42, 0.08);
+      --finger-fill-deep: #e2e8f0;
+      --finger-nail: rgba(15, 23, 42, 0.09);
       --finger-label: #334155;
 
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
-      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.16);
+      --ov-palm-fill: rgba(15, 23, 42, 0.07);
+      --ov-palm-stroke: rgba(15, 23, 42, 0.2);
+      --ov-finger-idle-op: 0.22;
+      --ov-finger-active-op: 0.46;
+      --ov-wrist-bg: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 20px 46px rgba(15, 23, 42, 0.16);
     }
 
     *, *::before, *::after {
@@ -122,8 +157,25 @@
       font-family: var(--font-sans);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: clip;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(900px 440px at 14% -8%, rgba(56, 189, 248, 0.11), transparent 65%),
+        radial-gradient(760px 420px at 88% -6%, rgba(99, 102, 241, 0.1), transparent 65%);
+    }
+
+    [data-theme="light"] body::before {
+      background:
+        radial-gradient(900px 440px at 14% -8%, rgba(2, 132, 199, 0.08), transparent 65%),
+        radial-gradient(760px 420px at 88% -6%, rgba(99, 102, 241, 0.07), transparent 65%);
     }
 
     button, input, select, textarea {
@@ -146,6 +198,8 @@
        2. LAYOUT & NAVIGATION HEADER
        ========================================================================== */
     .app-shell {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
@@ -156,77 +210,99 @@
       top: 0;
       z-index: 50;
       background: var(--bg-topbar);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      padding: 0 1.2rem;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.14);
+      padding: 0 0.85rem;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
     .topbar-inner {
-      max-width: 1420px;
+      max-width: 1440px;
       margin: 0 auto;
-      min-height: 62px;
+      min-height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      padding: 0.4rem 0;
+      gap: 0.42rem;
+      flex-wrap: nowrap;
+      padding: 0.24rem 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.46rem;
       font-weight: 800;
-      font-size: 1.06rem;
+      font-size: 0.94rem;
       letter-spacing: -0.02em;
       color: var(--text-primary);
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
       flex-shrink: 0;
     }
 
-    .brand-sub {
-      font-size: 0.66rem;
-      font-weight: 700;
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 52%, #6366f1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      line-height: 1.1;
+    }
+
+    .brand-badge {
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
       color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .brand-sub {
+      font-size: 0.57rem;
+      font-weight: 700;
+      color: var(--text-secondary);
       display: block;
       line-height: 1;
-      margin-top: 2px;
-      letter-spacing: 0.05em;
+      margin-top: 3px;
+      letter-spacing: 0.015em;
       text-transform: uppercase;
     }
 
     .nav-tabs {
       display: flex;
       align-items: center;
-      gap: 0.28rem;
+      gap: 0.16rem;
       background: var(--bg-surface);
-      padding: 4px;
-      border-radius: 12px;
+      padding: 3px;
+      border-radius: 13px;
       border: 1px solid var(--border);
       overflow-x: auto;
       max-width: 100%;
+      min-width: 0;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .nav-tab {
       display: inline-flex;
       align-items: center;
-      gap: 0.32rem;
-      padding: 0.38rem 0.56rem;
+      gap: 0.24rem;
+      padding: 0.34rem 0.46rem;
       border-radius: 9px;
-      font-size: 0.775rem;
+      font-size: 0.725rem;
       font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -241,34 +317,36 @@
     .nav-tab.active {
       background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.32);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
     .nav-tab svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       flex-shrink: 0;
     }
 
     .header-status {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
+      gap: 0.3rem;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
-      padding: 0.28rem 0.54rem;
+      gap: 0.22rem;
+      padding: 0.22rem 0.42rem;
       border-radius: 999px;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      font-size: 0.73rem;
+      font-size: 0.69rem;
       font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .status-pill strong {
@@ -276,9 +354,9 @@
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       display: inline-flex;
@@ -287,24 +365,31 @@
       font-size: 0.95rem;
       color: var(--text-primary);
       transition: all 0.15s ease;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .icon-btn:hover {
       border-color: var(--accent);
       background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
     }
 
     .main-container {
       flex: 1;
       width: 100%;
-      max-width: 1420px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 1.1rem 1.2rem 2rem;
+      padding: 0.68rem 1.1rem 1rem;
     }
 
     .tab-panel {
       display: none;
-      animation: fadeSlide 0.2s ease-out;
+      animation: fadeSlide 0.22s ease-out;
     }
 
     .tab-panel.active {
@@ -317,32 +402,22 @@
     }
 
     /* Zen / Focus mode for Arena */
-    body.zen-mode .topbar {
-      display: none;
-    }
-
-    body.zen-mode .main-container {
-      max-width: 1120px;
-      padding-top: 1.4rem;
-    }
-
-    body.zen-mode #arena-zen-exit-hint {
-      display: inline-flex;
-    }
-
-    #arena-zen-exit-hint {
-      display: none;
-    }
+    body.zen-mode .topbar { display: none; }
+    body.zen-mode .main-container { max-width: 1120px; padding-top: 1.4rem; }
+    body.zen-mode #arena-zen-exit-hint { display: inline-flex; }
+    #arena-zen-exit-hint { display: none; }
 
     /* ==========================================================================
        3. COMMON UI COMPONENTS
        ========================================================================== */
     .card {
       background: var(--bg-card);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.2rem;
-      box-shadow: var(--shadow-sm);
+      padding: 1.22rem;
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-highlight);
     }
 
     .card-header {
@@ -360,6 +435,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      letter-spacing: -0.01em;
     }
 
     .btn {
@@ -367,18 +443,24 @@
       align-items: center;
       justify-content: center;
       gap: 0.42rem;
-      padding: 0.52rem 0.95rem;
+      padding: 0.52rem 0.96rem;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       transition: all 0.16s ease;
       white-space: nowrap;
     }
 
+    .btn svg, .btn-toggle svg, .seg-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
     .btn-primary:hover {
@@ -390,6 +472,7 @@
       background: var(--bg-elevated);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .btn-secondary:hover {
@@ -400,7 +483,7 @@
     .btn-danger {
       background: var(--danger-bg);
       color: var(--danger-text);
-      border: 1px solid rgba(244, 63, 94, 0.35);
+      border: 1px solid rgba(244, 63, 94, 0.36);
     }
 
     .btn-danger:hover {
@@ -409,8 +492,8 @@
     }
 
     .btn-sm {
-      padding: 0.38rem 0.72rem;
-      font-size: 0.79rem;
+      padding: 0.39rem 0.74rem;
+      font-size: 0.785rem;
       border-radius: 8px;
     }
 
@@ -418,15 +501,16 @@
       background: var(--bg-elevated);
       color: var(--text-secondary);
       border: 1px solid var(--border);
-      padding: 0.38rem 0.66rem;
+      padding: 0.38rem 0.68rem;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.775rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.36rem;
       transition: all 0.15s ease;
       white-space: nowrap;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .btn-toggle:hover {
@@ -446,11 +530,43 @@
       border-color: rgba(245, 158, 11, 0.55);
     }
 
+    .seg-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--bg-surface);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem 0.58rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #080d18;
+      font-weight: 700;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    [data-theme="light"] .seg-btn.active { color: #ffffff; }
+
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.25rem;
-      padding: 0.2rem 0.58rem;
+      gap: 0.28rem;
+      padding: 0.22rem 0.6rem;
       border-radius: 999px;
       font-size: 0.73rem;
       font-weight: 700;
@@ -462,7 +578,7 @@
     .badge-good {
       background: var(--success-bg);
       color: var(--success-text);
-      border-color: rgba(34, 197, 94, 0.4);
+      border-color: rgba(34, 197, 94, 0.42);
     }
 
     .badge-warn {
@@ -483,7 +599,7 @@
       border: 1px solid var(--border-strong);
       border-bottom-width: 2px;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-primary);
     }
@@ -508,7 +624,7 @@
       height: 100%;
       background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6);
       border-radius: 99px;
-      transition: width 0.25s ease;
+      transition: width 0.3s ease;
     }
 
     .stars {
@@ -525,9 +641,63 @@
        ========================================================================== */
     .roadmap-hero {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
+      grid-template-columns: 1.52fr 1fr;
       gap: 1rem;
       margin-bottom: 1.2rem;
+    }
+
+    .hero-top-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-ring-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.85rem;
+    }
+
+    .hero-ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .hero-ring-svg {
+      width: 68px;
+      height: 68px;
+      transform: rotate(-90deg);
+    }
+
+    .hero-ring-bg {
+      fill: none;
+      stroke: var(--bg-elevated);
+      stroke-width: 6.5;
+    }
+
+    .hero-ring-fill {
+      fill: none;
+      stroke: url(#rm-ring-grad);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-primary);
     }
 
     .hero-stats-grid {
@@ -542,10 +712,11 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 0.75rem 0.85rem;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .mini-stat-label {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-secondary);
       margin-bottom: 0.2rem;
     }
@@ -561,7 +732,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      margin-bottom: 1.1rem;
+      margin-bottom: 1.15rem;
       overflow: hidden;
       box-shadow: var(--shadow-sm);
     }
@@ -581,13 +752,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       font-weight: 800;
       font-size: 0.95rem;
       color: #0b1120;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
 
     .stage-title-wrap {
@@ -596,15 +768,8 @@
       gap: 0.85rem;
     }
 
-    .stage-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-    }
-
-    .stage-desc {
-      font-size: 0.81rem;
-      color: var(--text-secondary);
-    }
+    .stage-title { font-size: 1.02rem; font-weight: 700; }
+    .stage-desc { font-size: 0.81rem; color: var(--text-secondary); }
 
     .stage-target {
       display: flex;
@@ -615,21 +780,22 @@
 
     .lessons-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 0.8rem;
+      grid-template-columns: repeat(auto-fill, minmax(292px, 1fr));
+      gap: 0.82rem;
       padding: 1rem 1.2rem 1.2rem;
     }
 
     .lesson-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.92rem;
+      border-radius: 13px;
+      padding: 0.95rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 0.65rem;
       transition: all 0.18s ease;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .lesson-card:hover {
@@ -640,7 +806,27 @@
 
     .lesson-card.completed {
       border-color: rgba(34, 197, 94, 0.45);
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.06), var(--bg-surface));
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.07), var(--bg-surface));
+    }
+
+    .lesson-card.recommended {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.24), 0 10px 24px rgba(2, 132, 199, 0.16);
+    }
+
+    .lesson-rec-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      margin-left: 6px;
     }
 
     .lesson-top {
@@ -651,17 +837,19 @@
     }
 
     .lesson-num {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--accent);
+      display: flex;
+      align-items: center;
     }
 
     .lesson-name {
       font-size: 0.93rem;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .lesson-keys {
@@ -685,9 +873,7 @@
       font-family: var(--font-mono);
     }
 
-    .lesson-record strong {
-      color: var(--text-primary);
-    }
+    .lesson-record strong { color: var(--text-primary); }
 
     .guides-grid {
       display: grid;
@@ -711,9 +897,9 @@
 
     .week-tag {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 800;
-      padding: 0.15rem 0.5rem;
+      padding: 0.16rem 0.52rem;
       border-radius: 6px;
       background: rgba(56, 189, 248, 0.15);
       color: var(--accent);
@@ -754,22 +940,186 @@
     .rule-item p { font-size: 0.8rem; color: var(--text-secondary); }
 
     /* ==========================================================================
-       5. VIRTUAL KEYBOARD & ANATOMICAL 2-HAND SVG
+       5. SCULPTED 3D KEYBOARD, LIVE HAND OVERLAY & ANATOMICAL 2-HAND SVG
        ========================================================================== */
-    .keyboard-shell {
-      background: var(--bg-kb);
+    .kb-stage-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .kb-stage-wrap.has-hand-overlay {
+      padding-bottom: 0;
+    }
+
+    .kb-wrist-rest {
+      display: none;
+      margin-top: 8px;
+      height: 78px;
+      border-radius: 14px;
+      background: var(--ov-wrist-bg);
       border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 11px;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25), var(--shadow-sm);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 20px rgba(0, 0, 0, 0.25);
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    .kb-stage-wrap.has-hand-overlay .kb-wrist-rest {
+      display: flex;
+    }
+
+    .kb-hand-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+      overflow: visible;
+      display: none;
+    }
+
+    .kb-stage-wrap.has-hand-overlay .kb-hand-overlay-svg {
+      display: block;
+    }
+
+    /* Overlay SVG Biomechanical Layers */
+    .ov-palm {
+      fill: var(--ov-palm-fill);
+      stroke: var(--ov-palm-stroke);
+      stroke-width: 1.4;
+    }
+
+    .ov-knuckle-arch {
+      fill: none;
+      stroke: var(--ov-palm-stroke);
+      stroke-width: 1.2;
+      stroke-linecap: round;
+      opacity: 0.55;
+      stroke-dasharray: 4 3;
+    }
+
+    .ov-finger-body {
+      fill: var(--fc, #38bdf8);
+      fill-opacity: var(--ov-finger-idle-op);
+      stroke: var(--fc, #38bdf8);
+      stroke-opacity: 0.42;
+      stroke-width: 1.4;
+      transition: fill-opacity 0.14s ease, stroke-opacity 0.14s ease, stroke-width 0.14s ease;
+    }
+
+    .ov-finger-sheen {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.22);
+      stroke-width: 1.3;
+      stroke-linecap: round;
+      opacity: 0.45;
+    }
+
+    .ov-finger-nail {
+      fill: rgba(255, 255, 255, 0.22);
+      stroke: rgba(255, 255, 255, 0.28);
+      stroke-width: 0.8;
+      opacity: 0.7;
+    }
+
+    .ov-finger-joint {
+      stroke: rgba(255, 255, 255, 0.26);
+      stroke-width: 1.1;
+      stroke-linecap: round;
+      fill: none;
+      opacity: 0.55;
+    }
+
+    .ov-home-dot {
+      fill: var(--fc, #38bdf8);
+      opacity: 0.55;
+    }
+
+    .ov-finger-ring {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .ov-finger-pulse {
+      fill: none;
+      stroke: var(--fc, #38bdf8);
+      stroke-width: 2;
+      opacity: 0;
+    }
+
+    .ov-finger-group.is-active .ov-finger-body {
+      fill-opacity: var(--ov-finger-active-op);
+      stroke: #ffffff;
+      stroke-opacity: 0.92;
+      stroke-width: 2.1;
+      filter: drop-shadow(0 0 10px var(--fc, #38bdf8));
+    }
+
+    .ov-finger-group.is-active .ov-finger-nail {
+      fill: rgba(255, 255, 255, 0.58);
+      opacity: 1;
+    }
+
+    .ov-finger-group.is-active .ov-finger-ring {
+      opacity: 0.95;
+    }
+
+    .ov-finger-group.is-active .ov-finger-pulse {
+      animation: ovPulse 1.2s ease-out infinite;
+    }
+
+    .ov-finger-group.is-pressed .ov-finger-body {
+      fill-opacity: 0.58;
+      stroke: #ffffff;
+      stroke-width: 2.4;
+      filter: drop-shadow(0 0 14px var(--fc, #38bdf8));
+    }
+
+    .ov-finger-group.is-shift .ov-finger-body {
+      fill: #f59e0b;
+      fill-opacity: 0.44;
+      stroke: #fef08a;
+      stroke-opacity: 0.95;
+      stroke-width: 2.1;
+      filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.85));
+    }
+
+    .ov-finger-group.is-shift .ov-finger-ring {
+      stroke: #fef08a;
+      opacity: 0.95;
+    }
+
+    @keyframes ovPulse {
+      0% { r: 7; opacity: 0.78; stroke-width: 2.2; }
+      100% { r: 19; opacity: 0; stroke-width: 0.6; }
+    }
+
+    .keyboard-shell {
+      background: linear-gradient(180deg, var(--bg-kb), color-mix(in srgb, var(--bg-kb) 82%, #000));
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 13px;
+      box-shadow:
+        inset 0 1px 0 var(--bg-kb-rim),
+        inset 0 4px 14px rgba(0, 0, 0, 0.35),
+        var(--shadow-md);
       user-select: none;
       width: 100%;
     }
 
     .kb-row {
       display: flex;
-      gap: 5px;
-      margin-bottom: 5px;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
     .kb-row:last-child { margin-bottom: 0; }
@@ -777,11 +1127,15 @@
     .kb-key {
       position: relative;
       flex: var(--u, 1);
-      height: 46px;
-      border-radius: 8px;
-      background: var(--bg-key);
+      height: 48px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, var(--bg-key-top) 0%, var(--bg-key-bottom) 100%);
       border: 1px solid var(--border-strong);
-      border-bottom: 3px solid rgba(0, 0, 0, 0.38);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.45);
+      box-shadow:
+        0 3px 0 var(--key-skirt),
+        0 4px 8px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -789,35 +1143,53 @@
       color: var(--text-primary);
       font-family: var(--font-mono);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       cursor: pointer;
-      transition: transform 0.07s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.16s ease, box-shadow 0.14s ease;
+      transition: transform 0.07s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.16s ease, box-shadow 0.12s ease;
       overflow: hidden;
     }
 
-    .kb-key:hover { filter: brightness(1.1); }
+    .kb-key::after {
+      content: "";
+      position: absolute;
+      inset: 3px 4px 5px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 65%);
+      pointer-events: none;
+    }
+
+    .kb-key:hover {
+      filter: brightness(1.08);
+      border-color: var(--accent);
+    }
 
     .kb-key:active {
       transform: translateY(2px);
-      border-bottom-width: 1px;
+      box-shadow: 0 1px 0 var(--key-skirt), inset 0 1px 2px rgba(0, 0, 0, 0.25);
     }
 
     .kb-key .key-sub {
       position: absolute;
       top: 4px;
       left: 6px;
-      font-size: 0.62rem;
+      font-size: 0.61rem;
       font-weight: 600;
       color: var(--text-secondary);
       line-height: 1;
+      z-index: 1;
     }
 
-    .kb-key .key-main { line-height: 1; margin-top: 4px; }
+    .kb-key .key-main {
+      line-height: 1;
+      margin-top: 4px;
+      position: relative;
+      z-index: 1;
+    }
 
     .kb-key.special .key-main {
       margin-top: 0;
       font-family: var(--font-sans);
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 700;
       letter-spacing: 0.01em;
     }
@@ -829,27 +1201,41 @@
       height: 3px;
       border-radius: 99px;
       background: var(--text-primary);
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.72);
+      z-index: 1;
     }
 
-    /* Tô màu phân vùng 10 ngón */
-    .kb-colored .kb-key[data-finger="L-Pinky"]  { background: rgba(244, 63, 94, 0.17); border-color: rgba(244, 63, 94, 0.52); }
-    .kb-colored .kb-key[data-finger="L-Ring"]   { background: rgba(251, 146, 60, 0.17); border-color: rgba(251, 146, 60, 0.52); }
-    .kb-colored .kb-key[data-finger="L-Middle"] { background: rgba(250, 204, 21, 0.17); border-color: rgba(250, 204, 21, 0.52); }
-    .kb-colored .kb-key[data-finger="L-Index"]  { background: rgba(74, 222, 128, 0.17); border-color: rgba(74, 222, 128, 0.52); }
-    .kb-colored .kb-key[data-finger="Thumbs"]   { background: rgba(148, 163, 184, 0.17); border-color: rgba(148, 163, 184, 0.55); }
-    .kb-colored .kb-key[data-finger="R-Index"]  { background: rgba(45, 212, 191, 0.17); border-color: rgba(45, 212, 191, 0.52); }
-    .kb-colored .kb-key[data-finger="R-Middle"] { background: rgba(56, 189, 248, 0.17); border-color: rgba(56, 189, 248, 0.52); }
-    .kb-colored .kb-key[data-finger="R-Ring"]   { background: rgba(167, 139, 250, 0.17); border-color: rgba(167, 139, 250, 0.52); }
-    .kb-colored .kb-key[data-finger="R-Pinky"]  { background: rgba(244, 114, 182, 0.17); border-color: rgba(244, 114, 182, 0.52); }
+    /* Tô màu phân vùng 10 ngón — giữ độ tương phản sắc nét với keycap 3D */
+    .kb-colored .kb-key {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--f-color, #38bdf8) 18%, var(--bg-key-top)) 0%, color-mix(in srgb, var(--f-color, #38bdf8) 10%, var(--bg-key-bottom)) 100%);
+      border-color: color-mix(in srgb, var(--f-color, #38bdf8) 46%, var(--border-strong));
+    }
+
+    .kb-colored .kb-key::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 2px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: var(--f-color, #38bdf8);
+      opacity: 0.62;
+      pointer-events: none;
+    }
+
+    .kb-colored .kb-key[data-code="KeyF"]::before,
+    .kb-colored .kb-key[data-code="KeyJ"]::before {
+      display: none;
+    }
 
     .kb-dimmed .kb-key { opacity: 0.28; }
 
     .kb-dimmed .kb-key.map-highlight {
       opacity: 1;
       transform: translateY(-2px);
-      box-shadow: 0 0 16px var(--f-color, #38bdf8);
-      border-color: #fff;
+      box-shadow: 0 3px 0 var(--key-skirt), 0 0 18px var(--f-color, #38bdf8);
+      border-color: #ffffff;
       background: var(--f-color, #38bdf8) !important;
       color: #080d18 !important;
     }
@@ -863,7 +1249,7 @@
       background: var(--f-color, #38bdf8) !important;
       color: #080d18 !important;
       z-index: 2;
-      box-shadow: 0 0 20px var(--f-color, #38bdf8);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 22px var(--f-color, #38bdf8);
     }
 
     .kb-key.next-target .key-sub { color: rgba(8, 13, 24, 0.82); }
@@ -875,17 +1261,17 @@
       background: linear-gradient(135deg, #f59e0b, #f97316) !important;
       color: #080d18 !important;
       z-index: 2;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.75);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 20px rgba(245, 158, 11, 0.75);
     }
 
     @keyframes keyPulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.045); }
+      50% { transform: scale(1.04); }
     }
 
     @keyframes shiftPulse {
       0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.2); }
+      50% { filter: brightness(1.18); }
     }
 
     .kb-key.flash-correct {
@@ -893,7 +1279,7 @@
       border-color: #bbf7d0 !important;
       color: #052e16 !important;
       transform: translateY(2px);
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.8);
+      box-shadow: 0 1px 0 #14532d, 0 0 20px rgba(34, 197, 94, 0.85);
     }
 
     .kb-key.flash-wrong {
@@ -901,16 +1287,16 @@
       border-color: #fecdd3 !important;
       color: #ffffff !important;
       transform: translateY(2px);
-      box-shadow: 0 0 18px rgba(244, 63, 94, 0.85);
+      box-shadow: 0 1px 0 #881337, 0 0 20px rgba(244, 63, 94, 0.9);
     }
 
     /* Heatmap Key Styles (Tab Analytics) */
     .kb-heatmap .kb-key { cursor: pointer; }
-    .kb-heatmap .kb-key.hm-none { background: var(--bg-key); border-color: var(--border); opacity: 0.72; }
+    .kb-heatmap .kb-key.hm-none { opacity: 0.72; }
     .kb-heatmap .kb-key.hm-great { background: rgba(34, 197, 94, 0.25); border-color: #22c55e; color: var(--text-primary); }
     .kb-heatmap .kb-key.hm-good { background: rgba(56, 189, 248, 0.24); border-color: #38bdf8; color: var(--text-primary); }
     .kb-heatmap .kb-key.hm-warn { background: rgba(245, 158, 11, 0.28); border-color: #f59e0b; color: var(--text-primary); }
-    .kb-heatmap .kb-key.hm-bad { background: rgba(244, 63, 94, 0.34); border-color: #f43f5e; color: var(--text-primary); box-shadow: 0 0 12px rgba(244, 63, 94, 0.3); }
+    .kb-heatmap .kb-key.hm-bad { background: rgba(244, 63, 94, 0.34); border-color: #f43f5e; color: var(--text-primary); box-shadow: 0 3px 0 var(--key-skirt), 0 0 14px rgba(244, 63, 94, 0.32); }
     .kb-heatmap .kb-key.hm-selected { outline: 2px solid #ffffff; outline-offset: -2px; transform: translateY(-2px); z-index: 2; }
     .kb-key .hm-acc-tag {
       position: absolute;
@@ -920,9 +1306,10 @@
       font-weight: 800;
       opacity: 0.92;
       line-height: 1;
+      z-index: 1;
     }
 
-    /* 2-Hand Anatomical SVG Styles */
+    /* Detailed Anatomical 2-Hand SVG Styles */
     .hands-svg-wrap {
       width: 100%;
       display: flex;
@@ -932,52 +1319,91 @@
 
     .hands-svg {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       height: auto;
       display: block;
       user-select: none;
     }
 
     .hand-palm {
-      fill: var(--palm-fill);
       stroke: var(--palm-stroke);
-      stroke-width: 2;
+      stroke-width: 1.8;
     }
 
     .hand-knuckle {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      opacity: 0.6;
+    }
+
+    .hand-bridge {
+      fill: none;
       stroke: var(--border-strong);
       stroke-width: 1.4;
-      stroke-linecap: round;
+      stroke-dasharray: 4 4;
       opacity: 0.65;
     }
 
     .finger-group {
       cursor: pointer;
-      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .finger-articulate {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-box: fill-box;
       transform-origin: center bottom;
     }
 
     .finger-shape {
       fill: var(--finger-fill);
       stroke: var(--fc, #475569);
-      stroke-width: 2.2;
-      transition: fill 0.14s ease, filter 0.14s ease, stroke-width 0.14s ease;
+      stroke-width: 2.1;
+      transition: fill 0.14s ease, filter 0.14s ease, stroke-width 0.14s ease, stroke 0.14s ease;
+    }
+
+    .finger-sheen {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.2);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      pointer-events: none;
     }
 
     .finger-nail {
       fill: var(--finger-nail);
+      stroke: rgba(255, 255, 255, 0.18);
+      stroke-width: 0.8;
       transition: fill 0.14s ease;
+      pointer-events: none;
     }
 
     .finger-joint {
+      fill: none;
       stroke: var(--fc, #475569);
-      stroke-width: 1;
-      opacity: 0.4;
+      stroke-width: 1.1;
+      stroke-linecap: round;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .finger-homing-ridge {
+      fill: var(--text-primary);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .finger-tip-dot {
+      fill: var(--fc, #38bdf8);
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      pointer-events: none;
     }
 
     .finger-home-key {
       fill: var(--text-secondary);
-      font-size: 9px;
+      font-size: 9.2px;
       font-weight: 800;
       font-family: var(--font-mono);
       text-anchor: middle;
@@ -986,7 +1412,7 @@
 
     .finger-label {
       fill: var(--finger-label);
-      font-size: 8.5px;
+      font-size: 8.6px;
       font-weight: 700;
       text-anchor: middle;
       pointer-events: none;
@@ -994,32 +1420,32 @@
     }
 
     .finger-group:hover .finger-shape {
-      fill: color-mix(in srgb, var(--fc, #38bdf8) 32%, var(--finger-fill));
-    }
-
-    .finger-group.active-finger {
-      transform: translateY(2px);
+      fill: color-mix(in srgb, var(--fc, #38bdf8) 34%, var(--finger-fill));
     }
 
     .finger-group.active-finger .finger-shape {
       fill: var(--fc, #38bdf8);
       stroke: #ffffff;
-      stroke-width: 2.8;
-      filter: drop-shadow(0 0 10px var(--fc, #38bdf8));
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 11px var(--fc, #38bdf8));
     }
 
-    .finger-group.active-finger .finger-nail { fill: rgba(255, 255, 255, 0.72); }
+    .finger-group.active-finger .finger-nail { fill: rgba(255, 255, 255, 0.74); }
     .finger-group.active-finger .finger-home-key { fill: #080d18; }
+    .finger-group.active-finger .finger-homing-ridge { fill: #080d18; }
     .finger-group.active-finger .finger-label { fill: var(--text-primary); font-weight: 800; }
+    .finger-group.active-finger .finger-tip-dot { opacity: 0.9; fill: #ffffff; }
 
     .finger-group.active-shift .finger-shape {
       fill: #f59e0b;
       stroke: #fef08a;
-      stroke-width: 2.8;
-      filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.9));
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 11px rgba(245, 158, 11, 0.9));
     }
 
     .finger-group.active-shift .finger-home-key { fill: #080d18; }
+    .finger-group.active-shift .finger-nail { fill: rgba(255, 255, 255, 0.74); }
+    .finger-group.active-shift .finger-tip-dot { opacity: 0.9; fill: #fef08a; }
 
     /* ==========================================================================
        6. TAB 2: SƠ ĐỒ 10 NGÓN (FINGER MAP)
@@ -1071,7 +1497,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.42rem;
-      margin-top: 0.8rem;
+      margin-top: 0.85rem;
     }
 
     .legend-chip {
@@ -1112,7 +1538,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.84rem;
-      background: var(--bg-card);
+      background: var(--bg-card-solid);
     }
 
     .finger-table th {
@@ -1138,13 +1564,31 @@
     /* ==========================================================================
        7. TAB 4: PHÒNG LUYỆN TẬP (INTERACTIVE TYPING ARENA)
        ========================================================================== */
-    .arena-toolbar {
+    .arena-toolbar-pro {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .arena-toolbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.65rem;
       flex-wrap: wrap;
-      margin-bottom: 0.75rem;
+    }
+
+    .arena-controls-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.32rem 0.58rem;
     }
 
     .arena-select-wrap {
@@ -1162,7 +1606,7 @@
       font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-primary);
-      max-width: 330px;
+      max-width: 340px;
       outline: none;
     }
 
@@ -1171,23 +1615,24 @@
     .metrics-strip {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 0.55rem;
-      margin-bottom: 0.65rem;
+      gap: 0.48rem;
+      margin-bottom: 0.45rem;
     }
 
     .metric-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 0.5rem 0.75rem;
+      padding: 0.36rem 0.68rem;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 0.35rem;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .metric-label {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 700;
       color: var(--text-secondary);
       text-transform: uppercase;
@@ -1197,7 +1642,7 @@
 
     .metric-val {
       font-family: var(--font-mono);
-      font-size: 1.25rem;
+      font-size: 1.14rem;
       font-weight: 800;
       color: var(--text-primary);
     }
@@ -1232,16 +1677,18 @@
       position: relative;
       background: var(--bg-stage);
       border: 2px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 1.1rem 1.35rem;
-      margin-bottom: 0.75rem;
+      border-radius: 18px;
+      padding: 0.72rem 1.25rem;
+      margin-bottom: 0.45rem;
+      outline: none;
       cursor: text;
+      box-shadow: var(--shadow-sm), inset 0 2px 12px rgba(0, 0, 0, 0.16);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .typing-stage.focused {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+      box-shadow: 0 0 0 3px var(--accent-glow), var(--shadow-sm);
     }
 
     .typing-stage.shake {
@@ -1257,18 +1704,52 @@
 
     .typing-viewport {
       position: relative;
-      height: 126px;
+      height: 92px;
       overflow-y: auto;
       scroll-behavior: smooth;
+      scrollbar-width: none;
       font-family: var(--font-mono);
-      font-size: 1.5rem;
-      line-height: 2.35rem;
+      font-size: 1.4rem;
+      line-height: 2.15rem;
       letter-spacing: 0.025em;
-      word-break: normal;
-      overflow-wrap: break-word;
-      white-space: pre-wrap;
+      white-space: normal;
       user-select: none;
       padding-right: 6px;
+    }
+
+    .typing-viewport::-webkit-scrollbar { display: none; }
+
+    .typing-text-layer {
+      position: relative;
+      z-index: 1;
+      white-space: pre-wrap;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    .typing-caret {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2.5px;
+      height: 1.88rem;
+      border-radius: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      z-index: 2;
+      pointer-events: none;
+      transition: transform 0.065s cubic-bezier(0.2, 0.9, 0.3, 1), height 0.1s ease;
+      animation: caretBlink 1s ease-in-out infinite;
+    }
+
+    .typing-caret.is-typing {
+      animation: none;
+      opacity: 1;
+    }
+
+    @keyframes caretBlink {
+      0%, 48% { opacity: 1; }
+      52%, 100% { opacity: 0.18; }
     }
 
     .t-char {
@@ -1300,38 +1781,21 @@
 
     .t-char.current {
       color: var(--text-primary);
-      background: rgba(56, 189, 248, 0.22);
-      border-bottom: 3px solid var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      border-bottom: 2.5px solid var(--accent);
     }
 
     .t-char.current.is-space {
-      background: rgba(56, 189, 248, 0.34);
-    }
-
-    .t-char.current::before {
-      content: "";
-      position: absolute;
-      left: -1px;
-      top: 3px;
-      bottom: 3px;
-      width: 2.5px;
-      background: var(--accent);
-      border-radius: 2px;
-      animation: caretBlink 0.9s steps(1) infinite;
-    }
-
-    @keyframes caretBlink {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0; }
+      background: rgba(56, 189, 248, 0.28);
     }
 
     .typing-pause-overlay {
       position: absolute;
       inset: 0;
-      border-radius: 14px;
-      background: rgba(7, 11, 20, 0.82);
-      -webkit-backdrop-filter: blur(5px);
-      backdrop-filter: blur(5px);
+      border-radius: 16px;
+      background: rgba(6, 10, 19, 0.84);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1382,9 +1846,9 @@
       flex-wrap: wrap;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.6rem 1rem;
-      margin-bottom: 0.8rem;
+      border-radius: 13px;
+      padding: 0.42rem 0.88rem;
+      margin-bottom: 0.55rem;
     }
 
     .prompt-main {
@@ -1412,22 +1876,50 @@
       box-shadow: 0 0 12px var(--accent-glow);
     }
 
+    .reach-pill, .sim-pill-reach {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(129, 140, 248, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+
+    [data-theme="light"] .reach-pill,
+    [data-theme="light"] .sim-pill-reach {
+      color: #4338ca;
+      background: rgba(79, 70, 229, 0.1);
+      border-color: rgba(79, 70, 229, 0.3);
+    }
+
     .prompt-shortcut { font-size: 0.76rem; color: var(--text-muted); }
 
     .arena-visual-deck {
       display: grid;
-      grid-template-columns: 1.75fr 1fr;
-      gap: 0.9rem;
-      align-items: center;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 0.95rem;
+      align-items: start;
     }
 
-    .arena-visual-deck.no-hands { grid-template-columns: 1fr; }
+    .arena-visual-deck.overlay-mode,
+    .arena-visual-deck.no-hands {
+      grid-template-columns: 1fr;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    #arena-keyboard .kb-key { height: 42px; }
+    #arena-kb-stage .kb-wrist-rest { height: 64px; padding-bottom: 7px; }
 
     .arena-hands-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 0.75rem;
+      padding: 0.8rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1598,14 +2090,16 @@
        ========================================================================== */
     .sim-card {
       background: var(--bg-card);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.05rem 1.15rem;
-      box-shadow: var(--shadow-sm);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-highlight);
     }
 
-    #sim-keyboard .kb-key { height: 43px; }
-    #sim-hands-container .hands-svg { max-width: 470px; }
+    #sim-keyboard .kb-key { height: 45px; }
+    #sim-hands-container .hands-svg { max-width: 490px; }
 
     .sim-header {
       display: flex;
@@ -1616,9 +2110,9 @@
       margin-bottom: 0.95rem;
     }
 
-    .sim-title { font-size: 1.14rem; font-weight: 800; letter-spacing: -0.01em; }
+    .sim-title { font-size: 1.16rem; font-weight: 800; letter-spacing: -0.01em; }
     .sim-subtitle { font-size: 0.83rem; color: var(--text-secondary); margin-top: 3px; }
-    .sim-header-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .sim-header-actions { display: flex; align-items: center; gap: 0.52rem; flex-wrap: wrap; }
 
     .btn-live-toggle {
       display: inline-flex;
@@ -1656,26 +2150,27 @@
     .sim-live-banner {
       background: var(--bg-stage);
       border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 0.88rem 1.05rem;
-      margin-bottom: 0.95rem;
+      border-radius: 15px;
+      padding: 0.92rem 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
     }
 
     .sim-live-top { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
     .sim-key-box {
-      min-width: 136px;
-      height: 50px;
+      min-width: 142px;
+      height: 52px;
       padding: 0 1rem;
       border-radius: 12px;
       background: rgba(56, 189, 248, 0.08);
       border: 2px solid var(--accent);
-      box-shadow: 0 0 16px var(--accent-glow);
+      box-shadow: 0 0 18px var(--accent-glow);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-mono);
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: var(--text-primary);
       white-space: nowrap;
@@ -1684,7 +2179,7 @@
 
     .sim-key-box.is-pressed { transform: scale(1.03); }
 
-    .sim-live-info { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 0.32rem; }
+    .sim-live-info { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 0.34rem; }
     .sim-badges-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 
     .sim-pill-primary {
@@ -1729,49 +2224,12 @@
     .sim-pill-warn.show { display: inline-flex; }
     .sim-live-desc { font-size: 0.81rem; color: var(--text-secondary); line-height: 1.45; }
 
-    .sim-history-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-top: 0.8rem;
-      padding-top: 0.68rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .sim-history-left { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; flex: 1; min-width: 220px; }
-    .sim-history-label { font-size: 0.71rem; font-weight: 800; letter-spacing: 0.05em; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; }
-    .sim-history-list { display: flex; align-items: center; gap: 0.36rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-muted); }
-
-    .sim-hist-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.32rem;
-      padding: 0.2rem 0.52rem;
-      border-radius: 7px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-bottom-width: 2px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.14s ease;
-    }
-
-    .sim-hist-chip:hover { transform: translateY(-1px); border-color: var(--accent); }
-    .sim-hist-chip.newest { box-shadow: 0 0 10px var(--accent-glow); }
-    .sim-hist-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-
     .kb-key.sim-pressed {
       transform: translateY(2px) scale(0.98);
-      border-bottom-width: 1px;
       border-color: #ffffff !important;
       background: var(--f-color, #38bdf8) !important;
       color: #080d18 !important;
-      box-shadow: 0 0 22px var(--f-color, #38bdf8), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      box-shadow: 0 1px 0 var(--key-skirt), 0 0 24px var(--f-color, #38bdf8), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
       z-index: 3;
       opacity: 1 !important;
     }
@@ -1790,8 +2248,8 @@
     .sim-subpanel {
       background: var(--bg-stage);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1rem 1.1rem;
+      border-radius: 15px;
+      padding: 1.05rem 1.15rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -1871,8 +2329,8 @@
       position: fixed;
       inset: 0;
       background: rgba(4, 7, 15, 0.76);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       z-index: 100;
       display: none;
       align-items: center;
@@ -1885,9 +2343,9 @@
     .modal-box {
       width: 100%;
       max-width: 580px;
-      background: var(--bg-card);
+      background: var(--bg-card-solid);
       border: 1px solid var(--border-strong);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 1.5rem;
       box-shadow: var(--shadow-lg);
     }
@@ -1934,6 +2392,7 @@
        12. RESPONSIVE ADAPTATION
        ========================================================================== */
     @media (max-width: 1180px) {
+      .topbar-inner { flex-wrap: wrap; }
       .arena-visual-deck,
       .map-top-grid,
       .roadmap-hero,
@@ -1943,7 +2402,7 @@
       .analytics-two-col {
         grid-template-columns: 1fr;
       }
-      .arena-hands-card .hands-svg { max-width: 460px; }
+      .arena-hands-card .hands-svg { max-width: 480px; }
       .analytics-kpi-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
@@ -1951,8 +2410,10 @@
       .metrics-strip { grid-template-columns: repeat(3, 1fr); }
       .hero-stats-grid { grid-template-columns: repeat(2, 1fr); }
       .analytics-kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .kb-key { height: 39px; font-size: 0.74rem; }
-      .typing-viewport { font-size: 1.28rem; line-height: 2rem; height: 110px; }
+      .kb-key { height: 40px; font-size: 0.74rem; }
+      .kb-stage-wrap.has-hand-overlay { padding-bottom: 0; }
+      .kb-wrist-rest { height: 56px; padding-bottom: 7px; font-size: 0.66rem; }
+      .typing-viewport { font-size: 1.28rem; line-height: 2.05rem; height: 110px; }
     }
 
     @media (max-width: 640px) {
@@ -1960,9 +2421,11 @@
       .header-status { display: none; }
       .week-list { grid-template-columns: 1fr; }
       .modal-stats-row { grid-template-columns: repeat(2, 1fr); }
-      .kb-key { height: 33px; font-size: 0.66rem; border-radius: 6px; }
+      .kb-key { height: 34px; font-size: 0.66rem; border-radius: 6px; }
       .kb-key .key-sub, .kb-key .hm-acc-tag { display: none; }
       .kb-row { gap: 3px; margin-bottom: 3px; }
+      .kb-stage-wrap.has-hand-overlay { padding-bottom: 0; }
+      .kb-wrist-rest { height: 44px; padding-bottom: 5px; font-size: 0.6rem; }
       .metrics-strip { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
@@ -1974,49 +2437,52 @@
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="5" width="20" height="14" rx="3"></rect>
               <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"></path>
             </svg>
           </div>
           <div>
-            TypeMaster 10
+            <div class="brand-title-row">
+              <span>TypeMaster 10</span>
+              <span class="brand-badge">PRO</span>
+            </div>
             <span class="brand-sub">Đào tạo gõ 10 ngón chuẩn</span>
           </div>
         </div>
 
         <nav class="nav-tabs" role="tablist" aria-label="Điều hướng chính">
           <button class="nav-tab active" data-tab="roadmap" role="tab" aria-selected="true" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
             Lộ Trình
           </button>
           <button class="nav-tab" data-tab="map" role="tab" aria-selected="false" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L3.3 17a2 2 0 0 1 2.8-2.8L8 16"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L3.3 17a2 2 0 0 1 2.8-2.8L8 16"/></svg>
             Sơ Đồ 10 Ngón
           </button>
           <button class="nav-tab" data-tab="simulator" role="tab" aria-selected="false" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8"/><path d="M7 20h10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8"/><path d="M7 20h10"/></svg>
             Mô Phỏng Live
           </button>
           <button class="nav-tab" data-tab="arena" role="tab" aria-selected="false" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M7 16h10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M7 16h10"/></svg>
             Phòng Luyện Tập
           </button>
           <button class="nav-tab" data-tab="speedtest" role="tab" aria-selected="false" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
             Test Tốc Độ
           </button>
           <button class="nav-tab" data-tab="analytics" role="tab" aria-selected="false" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
             Thống Kê & Phím Yếu
           </button>
         </nav>
 
         <div class="header-status">
           <div class="status-pill" id="hdr-streak-pill" title="Chuỗi ngày luyện tập & Mục tiêu hôm nay">
-            <span>🔥</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
             <strong id="hdr-streak">0 ngày</strong>
-            <span style="opacity:0.55;">•</span>
+            <span style="opacity:0.45;">•</span>
             <span id="hdr-goal">0/15p</span>
           </div>
           <div class="status-pill" title="Tiến độ hoàn thành lộ trình">
@@ -2027,8 +2493,8 @@
             <span>TB:</span>
             <strong id="hdr-avg-wpm">0 WPM</strong>
           </div>
-          <button class="icon-btn" id="btn-hdr-sound" type="button" title="Bật / Tắt âm thanh nhanh">🔊</button>
-          <button class="icon-btn" id="btn-hdr-theme" type="button" title="Đổi giao diện Sáng / Tối">🌙</button>
+          <button class="icon-btn" id="btn-hdr-sound" type="button" title="Bật / Tắt âm thanh nhanh" aria-label="Bật hoặc tắt âm thanh"></button>
+          <button class="icon-btn" id="btn-hdr-theme" type="button" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện sáng tối"></button>
         </div>
       </div>
     </header>
@@ -2040,26 +2506,45 @@
       <section id="tab-roadmap" class="tab-panel active">
         <div class="roadmap-hero">
           <div class="card">
-            <div class="card-header" style="margin-bottom:0.5rem;">
+            <div class="hero-top-flex">
               <div>
-                <h1 style="font-size:1.28rem;font-weight:800;">Lộ Trình Chinh Phục 10 Ngón (0 → 80+ WPM)</h1>
-                <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:2px;">
+                <h1 style="font-size:1.3rem;font-weight:800;letter-spacing:-0.015em;">Lộ Trình Chinh Phục 10 Ngón (0 → 80+ WPM)</h1>
+                <p style="font-size:0.84rem;color:var(--text-secondary);margin-top:3px;">
                   6 giai đoạn bài bản gồm <span id="rm-total-count-text">28</span> bài tập tăng dần độ khó, tự động lưu kỷ lục trên máy.
                 </p>
               </div>
               <button class="btn btn-primary" id="btn-continue-next" type="button">
-                Tiếp tục bài học →
+                <span>Tiếp tục bài học</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </button>
             </div>
-            <div style="margin-top:0.75rem;">
-              <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.35rem;">
-                <span style="color:var(--text-secondary);font-weight:600;">Tiến độ tổng thể</span>
-                <span id="rm-progress-label" style="font-weight:800;color:var(--accent);">0 / 28 bài (0%)</span>
+
+            <div class="hero-ring-row">
+              <div class="hero-ring-wrap" aria-hidden="true">
+                <svg class="hero-ring-svg" viewBox="0 0 72 72">
+                  <defs>
+                    <linearGradient id="rm-ring-grad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#06b6d4"/>
+                      <stop offset="55%" stop-color="#3b82f6"/>
+                      <stop offset="100%" stop-color="#8b5cf6"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="hero-ring-bg" cx="36" cy="36" r="29"></circle>
+                  <circle class="hero-ring-fill" id="rm-ring-circle" cx="36" cy="36" r="29" stroke-dasharray="182.21" stroke-dashoffset="182.21"></circle>
+                </svg>
+                <div class="hero-ring-label" id="rm-ring-pct">0%</div>
               </div>
-              <div class="progress-bar">
-                <div class="progress-fill" id="rm-progress-fill" style="width:0%;"></div>
+              <div style="flex:1;min-width:190px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.38rem;">
+                  <span style="color:var(--text-secondary);font-weight:600;">Tiến độ tổng thể</span>
+                  <span id="rm-progress-label" style="font-weight:800;color:var(--accent);">0 / 28 bài (0%)</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="rm-progress-fill" style="width:0%;"></div>
+                </div>
               </div>
             </div>
+
             <div class="hero-stats-grid">
               <div class="mini-stat">
                 <div class="mini-stat-label">Bài đã qua</div>
@@ -2083,7 +2568,8 @@
           <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
             <div>
               <h2 class="card-title" style="margin-bottom:0.5rem;">
-                <span style="color:#facc15;">★</span> Hệ thống đánh giá mục tiêu
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>Hệ thống đánh giá mục tiêu</span>
               </h2>
               <p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.55;">
                 Mỗi giai đoạn có chuẩn <strong>WPM</strong> và <strong>độ chính xác (%)</strong> riêng.
@@ -2108,7 +2594,10 @@
         <div class="guides-grid">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">📅 Kế Hoạch 4 Tuần Thành Thạo (15–20 phút/ngày)</h2>
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Kế Hoạch 4 Tuần Thành Thạo (15–20 phút/ngày)
+              </h2>
               <span class="badge">Luyện đều mỗi ngày</span>
             </div>
             <div class="week-list">
@@ -2137,7 +2626,10 @@
 
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">🏆 5 Nguyên Tắc Vàng Khi Tập Gõ 10 Ngón</h2>
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                5 Nguyên Tắc Vàng Khi Tập Gõ 10 Ngón
+              </h2>
             </div>
             <div class="rules-list">
               <div class="rule-item">
@@ -2232,7 +2724,10 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📋 Bảng Phân Công Chi Tiết Đầy Đủ 10 Ngón Tay</h2>
+            <h2 class="card-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
+              Bảng Phân Công Chi Tiết Đầy Đủ 10 Ngón Tay
+            </h2>
             <span class="badge">Click vào dòng để tô sáng trên bàn phím</span>
           </div>
           <div class="finger-table-wrap">
@@ -2256,12 +2751,16 @@
         <div class="sim-card">
           <div class="sim-header">
             <div>
-              <h1 class="sim-title">Bàn Phím Phân Vùng 10 Ngón & Đối Chiếu Phím Đang Gõ</h1>
+              <h1 class="sim-title">Bàn Phím Phân Vùng 10 Ngón &amp; Mô Phỏng Tay Trực Tiếp</h1>
               <p class="sim-subtitle">
-                Gõ trực tiếp trên bàn phím thật để đối chiếu với tay xem bạn đã dùng đúng ngón chuẩn chưa — có gờ nổi ở <strong>F</strong> & <strong>J</strong>.
+                Gõ trực tiếp trên bàn phím thật để xem chuyển động từng ngón tay đặt trực tiếp trên các phím — giữ neo gờ nổi ở <strong>F</strong> &amp; <strong>J</strong>.
               </p>
             </div>
             <div class="sim-header-actions">
+              <button class="btn-toggle active" id="btn-sim-overlay" type="button" title="Hiển thị hoặc ẩn lớp 2 bàn tay phủ trực tiếp trên bàn phím">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L3.3 17a2 2 0 0 1 2.8-2.8L8 16"/></svg>
+                <span>Phủ tay trên phím</span>
+              </button>
               <button class="btn-live-toggle active" id="btn-sim-live" type="button" aria-pressed="true">
                 <span class="live-dot" aria-hidden="true"></span>
                 <span id="sim-live-label">Nhận diện phím đang gõ (Live): BẬT</span>
@@ -2277,26 +2776,23 @@
                 <div class="sim-badges-row">
                   <span class="sim-pill-primary" id="sim-finger-badge">Sẵn sàng lắng nghe bàn phím thật</span>
                   <span class="sim-pill-neutral" id="sim-home-badge">Phím gốc: F / J</span>
+                  <span class="sim-pill-reach" id="sim-reach-badge">• Hàng cơ sở</span>
                   <span class="sim-pill-warn" id="sim-shift-warn"></span>
                 </div>
                 <p class="sim-live-desc" id="sim-live-desc">
-                  Nhấn bất kỳ phím nào (kể cả tổ hợp Shift Trái/Phải + chữ, Ctrl, Alt, Space) — nhận diện chuẩn theo vị trí vật lý dù đang bật Unikey/CapsLock.
+                  Nhấn bất kỳ phím nào (kể cả tổ hợp Shift Trái/Phải + chữ, Ctrl, Alt, Space) — ngón tay ảo sẽ vươn trực tiếp đến đúng vị trí phím vật lý dù đang bật Unikey/CapsLock.
                 </p>
               </div>
             </div>
-
-            <div class="sim-history-row">
-              <div class="sim-history-left">
-                <span class="sim-history-label">12 PHÍM VỪA GÕ:</span>
-                <div class="sim-history-list" id="sim-history-list">
-                  <span>Chưa có phím nào — hãy thử bấm F, J, R hoặc Shift Trái + K...</span>
-                </div>
-              </div>
-              <button class="btn btn-secondary btn-sm" id="btn-sim-clear-history" type="button">Xóa lịch sử</button>
-            </div>
           </div>
 
-          <div id="sim-keyboard" class="keyboard-shell kb-colored"></div>
+          <div class="kb-stage-wrap has-hand-overlay" id="sim-kb-stage">
+            <div id="sim-keyboard" class="keyboard-shell kb-colored"></div>
+            <div class="kb-wrist-rest" aria-hidden="true">
+              <span>Vùng nghỉ cổ tay công thái học • Đặt ngón trỏ lên gờ nổi F &amp; J</span>
+            </div>
+            <svg class="kb-hand-overlay-svg" id="sim-hand-overlay" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
 
           <div class="sim-bottom-grid">
             <div class="sim-subpanel">
@@ -2318,7 +2814,7 @@
                   <div class="lesson-keys" id="sim-insp-keys"></div>
                 </div>
                 <div>
-                  <div class="inspector-section-label">Kỹ thuật & tư thế ngón</div>
+                  <div class="inspector-section-label">Kỹ thuật &amp; tư thế ngón</div>
                   <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.55;" id="sim-insp-tip"></p>
                 </div>
               </div>
@@ -2329,49 +2825,63 @@
 
       <!-- TAB 4: PHÒNG LUYỆN TẬP -->
       <section id="tab-arena" class="tab-panel">
-        <div class="arena-toolbar">
-          <div class="arena-select-wrap">
-            <select id="arena-lesson-select" class="styled-select" aria-label="Chọn bài tập"></select>
-            <span class="badge" id="arena-target-badge">Mục tiêu: 20 WPM • ≥95%</span>
-            <span class="badge" id="arena-pace-badge" title="So sánh tốc độ hiện tại với mục tiêu">Nhịp: Chưa bắt đầu</span>
+        <div class="arena-toolbar-pro">
+          <div class="arena-toolbar-row">
+            <div class="arena-select-wrap">
+              <select id="arena-lesson-select" class="styled-select" aria-label="Chọn bài tập"></select>
+              <span class="badge" id="arena-target-badge">Mục tiêu: 20 WPM • ≥95%</span>
+              <span class="badge" id="arena-pace-badge" title="So sánh tốc độ hiện tại với mục tiêu">Nhịp: Chưa bắt đầu</span>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:0.42rem;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="btn-arena-pause" type="button" title="Tạm dừng / Tiếp tục">
+                ⏸ Tạm dừng
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-arena-restart" type="button" title="Làm lại bài này (Esc)">
+                ↻ Làm lại (Esc)
+              </button>
+              <button class="btn-toggle" id="toggle-zen" type="button" title="Chế độ tập trung (ẩn thanh điều hướng)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                <span>Tập trung</span>
+              </button>
+              <button class="btn btn-primary btn-sm" id="arena-zen-exit-hint" type="button">
+                Thoát Tập Trung
+              </button>
+            </div>
           </div>
 
-          <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-            <button class="btn-toggle" id="toggle-arena-mode" type="button" title="Chuyển giữa chế độ Tự do (cho phép sửa bằng Backspace) và Khóa lỗi (phải gõ đúng mới đi tiếp)">
-              🔓 Tự do
-            </button>
-            <button class="btn-toggle" id="toggle-arena-telex" type="button" title="Bật bộ gõ Telex tích hợp ngay trên web (không cần Unikey khi gõ bài Tiếng Việt)">
-              🇻🇳 Telex nội bộ: TẮT
-            </button>
-            <button class="btn-toggle" id="toggle-metronome" type="button" title="Bật/tắt tiếng nhịp đếm theo WPM mục tiêu">
-              🎵 Nhịp
-            </button>
-            <button class="btn-toggle active" id="toggle-sound" type="button" title="Bật/tắt âm thanh phím cơ">
-              🔊 Âm thanh
-            </button>
-            <select id="select-sound-profile" class="styled-select" style="padding:0.34rem 0.55rem;font-size:0.76rem;max-width:130px;" aria-label="Kiểu âm thanh phím cơ">
-              <option value="thocky">Switch: Thocky</option>
-              <option value="clicky">Switch: Clicky</option>
-              <option value="soft">Switch: Soft</option>
-            </select>
-            <button class="btn-toggle active" id="toggle-colors" type="button" title="Bật/tắt màu phân vùng ngón tay">
-              🎨 Màu ngón
-            </button>
-            <button class="btn-toggle active" id="toggle-hands" type="button" title="Bật/tắt hình minh họa 2 bàn tay">
-              🖐 Bàn tay
-            </button>
-            <button class="btn-toggle" id="toggle-zen" type="button" title="Chế độ tập trung (ẩn thanh điều hướng)">
-              ⛶ Tập trung
-            </button>
-            <button class="btn btn-secondary btn-sm" id="btn-arena-pause" type="button" title="Tạm dừng / Tiếp tục">
-              ⏸ Tạm dừng
-            </button>
-            <button class="btn btn-secondary btn-sm" id="btn-arena-restart" type="button" title="Làm lại bài này (Esc)">
-              ↻ Làm lại (Esc)
-            </button>
-            <button class="btn btn-primary btn-sm" id="arena-zen-exit-hint" type="button">
-              Thoát Tập Trung
-            </button>
+          <div class="arena-controls-strip">
+            <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+              <button class="btn-toggle" id="toggle-arena-mode" type="button" title="Chuyển giữa chế độ Tự do (cho phép sửa bằng Backspace) và Khóa lỗi (phải gõ đúng mới đi tiếp)">
+                🔓 Tự do
+              </button>
+              <button class="btn-toggle" id="toggle-arena-telex" type="button" title="Bật bộ gõ Telex tích hợp ngay trên web (không cần Unikey khi gõ bài Tiếng Việt)">
+                Telex nội bộ: TẮT
+              </button>
+              <button class="btn-toggle" id="toggle-metronome" type="button" title="Bật/tắt tiếng nhịp đếm theo WPM mục tiêu">
+                🎵 Nhịp
+              </button>
+              <button class="btn-toggle active" id="toggle-sound" type="button" title="Bật/tắt âm thanh phím cơ">
+                🔊 Âm thanh
+              </button>
+              <select id="select-sound-profile" class="styled-select" style="padding:0.32rem 0.55rem;font-size:0.76rem;max-width:132px;" aria-label="Kiểu âm thanh phím cơ">
+                <option value="thocky">Switch: Thocky</option>
+                <option value="clicky">Switch: Clicky</option>
+                <option value="soft">Switch: Soft</option>
+              </select>
+              <button class="btn-toggle active" id="toggle-colors" type="button" title="Bật/tắt màu phân vùng ngón tay">
+                🎨 Màu ngón
+              </button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+              <span style="font-size:0.73rem;font-weight:700;color:var(--text-secondary);">Bàn tay:</span>
+              <div class="seg-control" id="arena-hand-mode-group" role="group" aria-label="Kiểu hiển thị bàn tay">
+                <button class="seg-btn active" data-hand-mode="overlay" type="button" title="Hiển thị 2 bàn tay bán trong suốt phủ trực tiếp lên phím">Phủ phím</button>
+                <button class="seg-btn" data-hand-mode="docked" type="button" title="Hiển thị bàn tay tách riêng bên cạnh bàn phím">Tách khung</button>
+                <button class="seg-btn" data-hand-mode="off" type="button" title="Ẩn mô phỏng bàn tay">Ẩn</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -2425,7 +2935,7 @@
             <div style="font-size:0.84rem;color:#94a3b8;">Nhấn vào đây hoặc gõ phím để tiếp tục ngay</div>
           </div>
           <input type="text" id="arena-ime-input" class="typing-hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Ô nhập luyện gõ" />
-          <div class="typing-viewport" id="arena-text-display"></div>
+          <div class="typing-viewport" id="arena-viewport"><div class="typing-caret" id="arena-caret" aria-hidden="true"></div><div class="typing-text-layer" id="arena-text-display"></div></div>
         </div>
 
         <!-- Thanh nhắc nhở ngón tay tức thì -->
@@ -2434,16 +2944,23 @@
             <span>Phím tiếp theo:</span>
             <span class="prompt-key-pill" id="prompt-key-char">F</span>
             <span id="prompt-finger-text">Ngón trỏ trái</span>
+            <span class="reach-pill" id="prompt-reach-badge">• Hàng cơ sở</span>
           </div>
           <div class="prompt-shortcut">
-            <span class="key-chip">Esc</span> làm lại • Hỗ trợ gõ phím thật, phím ảo & Telex tích hợp
+            <span class="key-chip">Esc</span> làm lại • Hỗ trợ gõ phím thật, phím ảo &amp; Telex tích hợp
           </div>
         </div>
 
-        <!-- Bàn phím ảo QWERTY + 2 bàn tay SVG đồng bộ thời gian thực -->
-        <div class="arena-visual-deck" id="arena-visual-deck">
-          <div id="arena-keyboard" class="keyboard-shell kb-colored"></div>
-          <div class="arena-hands-card" id="arena-hands-card">
+        <!-- Bàn phím ảo QWERTY + 2 bàn tay phủ trực tiếp hoặc tách khung -->
+        <div class="arena-visual-deck overlay-mode" id="arena-visual-deck">
+          <div class="kb-stage-wrap has-hand-overlay" id="arena-kb-stage">
+            <div id="arena-keyboard" class="keyboard-shell kb-colored"></div>
+            <div class="kb-wrist-rest" aria-hidden="true">
+              <span>Vùng nghỉ cổ tay công thái học • Đặt ngón trỏ lên gờ nổi F &amp; J</span>
+            </div>
+            <svg class="kb-hand-overlay-svg" id="arena-hand-overlay" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <div class="arena-hands-card" id="arena-hands-card" style="display:none;">
             <div id="arena-hands-container" class="hands-svg-wrap"></div>
             <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.35rem;text-align:center;">
               <span style="color:#f59e0b;font-weight:700;">● Cam</span> = Giữ Shift &nbsp;|&nbsp;
@@ -2461,7 +2978,7 @@
             <button class="pill-btn" data-mode="vi_plain" type="button">Việt Không Dấu</button>
             <button class="pill-btn" data-mode="vi_accent" type="button">Việt Có Dấu</button>
             <button class="pill-btn" data-mode="code" type="button">Chế Độ Code</button>
-            <button class="pill-btn" data-mode="numbers" type="button">Số & Ký Tự</button>
+            <button class="pill-btn" data-mode="numbers" type="button">Số &amp; Ký Tự</button>
             <button class="pill-btn" data-mode="custom" type="button">Tùy Chỉnh</button>
           </div>
 
@@ -2476,7 +2993,7 @@
               <button class="pill-btn" data-kind="words" data-val="100" type="button">100 từ</button>
             </div>
             <button class="btn-toggle" id="toggle-st-telex" type="button" title="Bật bộ gõ Telex tích hợp cho Tiếng Việt có dấu">
-              🇻🇳 Telex nội bộ: TẮT
+              Telex nội bộ: TẮT
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-st-pause" type="button">⏸ Tạm dừng</button>
             <button class="btn btn-primary btn-sm" id="btn-st-restart" type="button">↻ Bắt đầu lại</button>
@@ -2534,7 +3051,7 @@
             <div style="font-size:0.84rem;color:#94a3b8;">Nhấn vào đây hoặc gõ phím để tiếp tục đếm giờ</div>
           </div>
           <input type="text" id="st-ime-input" class="typing-hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Ô nhập test tốc độ" />
-          <div class="typing-viewport" id="st-text-display" style="height:156px;"></div>
+          <div class="typing-viewport" id="st-viewport" style="height:156px;"><div class="typing-caret" id="st-caret" aria-hidden="true"></div><div class="typing-text-layer" id="st-text-display"></div></div>
         </div>
 
         <!-- Kết quả chi tiết + Biểu đồ Canvas tương tác -->
@@ -2577,7 +3094,10 @@
 
             <div class="card">
               <div class="card-header" style="margin-bottom:0.55rem;">
-                <h3 class="card-title">📈 Biểu Đồ Tốc Độ WPM Theo Thời Gian</h3>
+                <h3 class="card-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                  Biểu Đồ Tốc Độ WPM Theo Thời Gian
+                </h3>
                 <span class="badge" id="st-chart-meta">Di chuột lên biểu đồ để xem từng giây</span>
               </div>
               <div class="chart-wrap">
@@ -2596,7 +3116,10 @@
 
         <div class="card" style="margin-top:1rem;">
           <div class="card-header">
-            <h3 class="card-title">🕒 Lịch Sử 20 Lần Test Gần Nhất</h3>
+            <h3 class="card-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Lịch Sử 20 Lần Test Gần Nhất
+            </h3>
             <button class="btn btn-danger btn-sm" id="btn-clear-history" type="button">Xóa lịch sử</button>
           </div>
           <div style="overflow-x:auto;">
@@ -2622,7 +3145,7 @@
       <section id="tab-analytics" class="tab-panel">
         <div class="card-header" style="margin-bottom:0.85rem;">
           <div>
-            <h1 style="font-size:1.25rem;font-weight:800;">Phân Tích Hiệu Suất & Bản Đồ Nhiệt Phím Yếu</h1>
+            <h1 style="font-size:1.25rem;font-weight:800;">Phân Tích Hiệu Suất &amp; Bản Đồ Nhiệt Phím Yếu</h1>
             <p style="font-size:0.84rem;color:var(--text-secondary);">
               Tổng hợp dữ liệu luyện tập trọn đời trên thiết bị giúp bạn phát hiện ngón tay yếu và tối ưu tốc độ gõ.
             </p>
@@ -2637,8 +3160,14 @@
                 <option value="30">30 phút</option>
               </select>
             </label>
-            <button class="btn btn-secondary btn-sm" id="btn-an-export" type="button">⬇ Xuất JSON</button>
-            <button class="btn btn-secondary btn-sm" id="btn-an-import" type="button">⬆ Nhập JSON</button>
+            <button class="btn btn-secondary btn-sm" id="btn-an-export" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Xuất JSON
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-an-import" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Nhập JSON
+            </button>
             <input type="file" id="an-import-file" accept=".json,application/json" style="display:none;" />
             <button class="btn btn-danger btn-sm" id="btn-an-reset" type="button">Xóa thống kê</button>
           </div>
@@ -2671,7 +3200,10 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">🔥 Bản Đồ Nhiệt Độ Chính Xác Từng Phím (Lifetime Heatmap)</h2>
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                Bản Đồ Nhiệt Độ Chính Xác Từng Phím (Lifetime Heatmap)
+              </h2>
               <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">
                 Click vào phím bất kỳ để xem số lần nhấn, số lỗi và tỷ lệ chính xác.
               </p>
@@ -2695,7 +3227,8 @@
                 </div>
               </div>
               <button class="btn btn-primary btn-sm" id="btn-an-drill-weak" type="button">
-                🎯 Luyện Phím Yếu Tổng Hợp
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                Luyện Phím Yếu Tổng Hợp
               </button>
             </div>
           </div>
@@ -2704,7 +3237,10 @@
         <div class="analytics-two-col">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">🖐 Hiệu Suất Theo Từng Ngón Tay</h2>
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L3.3 17a2 2 0 0 1 2.8-2.8L8 16"/></svg>
+                Hiệu Suất Theo Từng Ngón Tay
+              </h2>
               <span class="badge" id="an-weakest-finger-badge">Chưa đủ dữ liệu</span>
             </div>
             <div class="finger-perf-list" id="an-finger-perf-list"></div>
@@ -2712,7 +3248,10 @@
 
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">📊 Xu Hướng WPM & Chính Xác (30 phiên gần nhất)</h2>
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+                Xu Hướng WPM &amp; Chính Xác (30 phiên gần nhất)
+              </h2>
             </div>
             <div class="chart-wrap">
               <canvas id="an-trend-canvas" class="chart-canvas"></canvas>
@@ -3625,6 +4164,8 @@
           soundProfile: 'thocky',
           colors: true,
           hands: true,
+          handMode: 'overlay', // 'overlay' | 'docked' | 'off'
+          simHandOverlay: true,
           practiceMode: 'free',
           metronome: false,
           telexBuiltin: false,
@@ -3681,8 +4222,14 @@
           } catch (_) {
             this.data = def;
           }
-          AudioEngine.enabled = this.data.settings.sound;
-          AudioEngine.profile = this.data.settings.soundProfile || 'thocky';
+          const st = this.data.settings;
+          if (!['overlay', 'docked', 'off'].includes(st.handMode)) {
+            st.handMode = st.hands === false ? 'off' : 'overlay';
+          }
+          st.hands = st.handMode !== 'off';
+          if (typeof st.simHandOverlay !== 'boolean') st.simHandOverlay = true;
+          AudioEngine.enabled = st.sound;
+          AudioEngine.profile = st.soundProfile || 'thocky';
         },
 
         save() {
@@ -3879,95 +4426,700 @@
         });
       }
 
-      function buildHandsSVG() {
+      const ICONS = {
+        soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+        moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+      };
+
+      const KEY_GRID_POS = {};
+      KEYBOARD_ROWS.forEach((row, rIdx) => {
+        let colCursor = 0;
+        row.forEach((k) => {
+          const u = k.u || 1;
+          KEY_GRID_POS[k.code] = { row: rIdx, colCenter: colCursor + u / 2 };
+          colCursor += u;
+        });
+      });
+
+      const FINGER_HOME_CODE = {
+        'L-Pinky': 'KeyA',
+        'L-Ring': 'KeyS',
+        'L-Middle': 'KeyD',
+        'L-Index': 'KeyF',
+        'L-Thumb': 'Space',
+        'R-Thumb': 'Space',
+        'R-Index': 'KeyJ',
+        'R-Middle': 'KeyK',
+        'R-Ring': 'KeyL',
+        'R-Pinky': 'Semicolon'
+      };
+
+      function getKeyReachMeta(code, fingerId) {
+        if (!code || !KEY_GRID_POS[code]) {
+          return { dx: 0, dy: 0, row: 2, label: '• Hàng cơ sở' };
+        }
+        if (code === 'Space') {
+          return { dx: 0, dy: 0, row: 4, label: '␣ Phím Space' };
+        }
+        const pos = KEY_GRID_POS[code];
+        const homeCode = FINGER_HOME_CODE[fingerId] || 'KeyF';
+        const homePos = KEY_GRID_POS[homeCode] || { row: 2, colCenter: pos.colCenter };
+        const dx = pos.colCenter - homePos.colCenter;
+        const dy = pos.row - homePos.row;
+
+        if (pos.row === 0) return { dx, dy, row: 0, label: '↖ Hàng số (vươn xa)' };
+        if (pos.row === 1) return { dx, dy, row: 1, label: Math.abs(dx) > 0.8 ? '↗ Vươn lên hàng trên' : '↑ Hàng trên' };
+        if (pos.row === 3) return { dx, dy, row: 3, label: Math.abs(dx) > 0.8 ? '↘ Vươn xuống hàng dưới' : '↓ Hàng dưới' };
+        if (pos.row === 4) return { dx, dy, row: 4, label: '↓ Hàng chức năng' };
+        if (Math.abs(dx) > 0.85) return { dx, dy, row: 2, label: dx > 0 ? '→ Vươn sang phải' : '← Vươn sang trái' };
+        return { dx, dy, row: 2, label: '• Hàng cơ sở' };
+      }
+
+      function buildHandsSVG(uid = 'h') {
+        const gPalm = `${uid}-palm-grad`;
+        const gWrist = `${uid}-wrist-fade`;
+        const gNail = `${uid}-nail-grad`;
         return `
-        <svg class="hands-svg" viewBox="0 -6 600 238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ 10 ngón tay">
-          <g transform="translate(18, 6)">
-            <text x="122" y="218" fill="currentColor" style="fill:var(--text-secondary)" font-size="11.5" font-weight="700" text-anchor="middle">BÀN TAY TRÁI</text>
-            <path class="hand-palm" d="M 38 112 Q 36 184 96 192 L 154 192 Q 198 188 205 144 L 200 106 Q 175 94 120 94 Q 58 94 38 112 Z" />
-            <line class="hand-knuckle" x1="48" y1="120" x2="188" y2="112" />
+        <svg class="hands-svg" viewBox="0 -34 640 284" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ 10 ngón tay">
+          <defs>
+            <linearGradient id="${gPalm}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--palm-fill)"/>
+              <stop offset="100%" stop-color="var(--palm-fill-deep)"/>
+            </linearGradient>
+            <linearGradient id="${gWrist}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--palm-fill-deep)" stop-opacity="0.82"/>
+              <stop offset="100%" stop-color="var(--palm-fill-deep)" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="${gNail}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+            </linearGradient>
+          </defs>
+
+          <!-- BÀN TAY TRÁI -->
+          <g transform="translate(14, 10)">
+            <text x="128" y="232" fill="currentColor" style="fill:var(--text-secondary)" font-size="11" font-weight="800" letter-spacing="0.06em" text-anchor="middle">BÀN TAY TRÁI</text>
+            <!-- Cổ tay mờ dần -->
+            <path fill="url(#${gWrist})" d="M 74 188 Q 124 196 176 186 L 184 220 L 66 220 Z" />
+            <!-- Lòng bàn tay điêu khắc giải phẫu -->
+            <path class="hand-palm" fill="url(#${gPalm})" d="M 30 116 C 24 148 36 184 74 196 C 102 204 146 202 174 192 C 194 184 210 164 214 140 C 216 124 206 110 192 104 C 168 94 128 92 84 96 C 50 100 34 106 30 116 Z" />
+            <path class="hand-knuckle" d="M 46 116 Q 112 102 182 110" />
 
             <g class="finger-group" data-finger="L-Pinky" style="--fc:#f43f5e">
-              <rect class="finger-shape" x="26" y="42" width="28" height="76" rx="14" />
-              <rect class="finger-nail" x="32" y="48" width="16" height="14" rx="7" />
-              <line class="finger-joint" x1="31" y1="84" x2="49" y2="84" />
-              <text class="finger-home-key" x="40" y="106">A</text>
-              <text class="finger-label" x="38" y="34">Út T</text>
-            </g>
-            <g class="finger-group" data-finger="L-Ring" style="--fc:#fb923c">
-              <rect class="finger-shape" x="62" y="20" width="30" height="90" rx="15" />
-              <rect class="finger-nail" x="68" y="26" width="18" height="15" rx="7" />
-              <line class="finger-joint" x1="67" y1="68" x2="87" y2="68" />
-              <text class="finger-home-key" x="77" y="96">S</text>
-              <text class="finger-label" x="73" y="13">Áp út T</text>
-            </g>
-            <g class="finger-group" data-finger="L-Middle" style="--fc:#facc15">
-              <rect class="finger-shape" x="100" y="10" width="32" height="98" rx="16" />
-              <rect class="finger-nail" x="107" y="16" width="18" height="16" rx="8" />
-              <line class="finger-joint" x1="106" y1="62" x2="126" y2="62" />
-              <text class="finger-home-key" x="116" y="93">D</text>
-              <text class="finger-label" x="116" y="3">Giữa T</text>
-            </g>
-            <g class="finger-group" data-finger="L-Index" style="--fc:#4ade80">
-              <rect class="finger-shape" x="140" y="24" width="31" height="88" rx="15.5" />
-              <rect class="finger-nail" x="146" y="30" width="19" height="15" rx="7.5" />
-              <line class="finger-joint" x1="146" y1="70" x2="165" y2="70" />
-              <text class="finger-home-key" x="155.5" y="98">F</text>
-              <text class="finger-label" x="157" y="17">Trỏ T</text>
-            </g>
-            <g class="finger-group" data-finger="L-Thumb" style="--fc:#94a3b8">
-              <g transform="rotate(34 216 142)">
-                <rect class="finger-shape" x="200" y="102" width="30" height="72" rx="15" />
-                <rect class="finger-nail" x="206" y="108" width="18" height="14" rx="7" />
+              <text class="finger-label" x="34" y="18">Út T</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 27 115 L 24 58 C 24 44 42 43 44 57 L 48 113 Z" />
+                <path class="finger-sheen" d="M 32 60 L 34 102" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 28 57 C 28 49 40 49 40 57 L 40 62 C 36 64 31 64 28 62 Z" />
+                <path class="finger-joint" d="M 28 84 Q 36 82 44 84" />
+                <path class="finger-joint" d="M 29 97 Q 36 95 45 97" />
+                <circle class="finger-tip-dot" cx="34" cy="54" r="3" />
+                <text class="finger-home-key" x="37" y="109">A</text>
               </g>
-              <text class="finger-label" x="242" y="106">Cái T</text>
+            </g>
+
+            <g class="finger-group" data-finger="L-Ring" style="--fc:#fb923c">
+              <text class="finger-label" x="72" y="-4">Áp út T</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 62 108 L 59 36 C 59 20 82 19 83 35 L 86 106 Z" />
+                <path class="finger-sheen" d="M 67 40 L 69 94" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 64 34 C 64 25 78 25 78 34 L 78 40 C 73 42 68 42 64 40 Z" />
+                <path class="finger-joint" d="M 64 66 Q 73 64 82 66" />
+                <path class="finger-joint" d="M 64 82 Q 73 80 83 82" />
+                <circle class="finger-tip-dot" cx="71" cy="31" r="3.2" />
+                <text class="finger-home-key" x="74" y="99">S</text>
+              </g>
+            </g>
+
+            <g class="finger-group" data-finger="L-Middle" style="--fc:#facc15">
+              <text class="finger-label" x="114" y="-16">Giữa T</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 101 104 L 100 22 C 100 6 125 6 126 22 L 127 104 Z" />
+                <path class="finger-sheen" d="M 109 28 L 110 88" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 105 22 C 105 12 121 12 121 22 L 121 28 C 115 30 110 30 105 28 Z" />
+                <path class="finger-joint" d="M 105 58 Q 114 56 123 58" />
+                <path class="finger-joint" d="M 105 76 Q 114 74 123 76" />
+                <circle class="finger-tip-dot" cx="113" cy="18" r="3.4" />
+                <text class="finger-home-key" x="114" y="96">D</text>
+              </g>
+            </g>
+
+            <g class="finger-group" data-finger="L-Index" style="--fc:#4ade80">
+              <text class="finger-label" x="157" y="-2">Trỏ T</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 142 108 L 144 37 C 145 21 168 22 169 38 L 169 110 Z" />
+                <path class="finger-sheen" d="M 152 42 L 152 94" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 149 36 C 149 27 164 27 164 36 L 164 42 C 158 44 153 44 149 42 Z" />
+                <path class="finger-joint" d="M 148 68 Q 157 66 165 68" />
+                <path class="finger-joint" d="M 147 83 Q 156 81 166 83" />
+                <rect class="finger-homing-ridge" x="150" y="103" width="12" height="2.4" rx="1.2" />
+                <circle class="finger-tip-dot" cx="156.5" cy="33" r="3.2" />
+                <text class="finger-home-key" x="156" y="98">F</text>
+              </g>
+            </g>
+
+            <g class="finger-group" data-finger="L-Thumb" style="--fc:#94a3b8">
+              <text class="finger-label" x="256" y="100">Cái T</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 192 174 C 194 152 204 134 222 114 C 231 104 247 113 241 127 C 232 146 222 166 206 184 Z" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 225 117 C 230 110 241 116 237 124 L 233 128 C 228 127 224 123 225 117 Z" />
+                <path class="finger-joint" d="M 213 139 Q 221 142 226 149" />
+                <circle class="finger-tip-dot" cx="232" cy="120" r="3" />
+              </g>
             </g>
           </g>
 
-          <line x1="300" y1="24" x2="300" y2="195" stroke="currentColor" style="stroke:var(--border)" stroke-width="1.5" stroke-dasharray="4 4" />
+          <!-- Cầu nối Space & Đường trục đối xứng -->
+          <line x1="320" y1="18" x2="320" y2="206" stroke="currentColor" style="stroke:var(--border)" stroke-width="1.4" stroke-dasharray="4 4" />
+          <path class="hand-bridge" d="M 262 128 Q 320 112 378 128" />
 
-          <g transform="translate(318, 6)">
-            <text x="142" y="218" fill="currentColor" style="fill:var(--text-secondary)" font-size="11.5" font-weight="700" text-anchor="middle">BÀN TAY PHẢI</text>
-            <path class="hand-palm" d="M 226 112 Q 228 184 168 192 L 110 192 Q 66 188 59 144 L 64 106 Q 89 94 144 94 Q 206 94 226 112 Z" />
-            <line class="hand-knuckle" x1="76" y1="112" x2="216" y2="120" />
+          <!-- BÀN TAY PHẢI -->
+          <g transform="translate(334, 10)">
+            <text x="164" y="232" fill="currentColor" style="fill:var(--text-secondary)" font-size="11" font-weight="800" letter-spacing="0.06em" text-anchor="middle">BÀN TAY PHẢI</text>
+            <path fill="url(#${gWrist})" d="M 116 186 Q 168 196 218 188 L 226 220 L 108 220 Z" />
+            <path class="hand-palm" fill="url(#${gPalm})" d="M 262 116 C 268 148 256 184 218 196 C 190 204 146 202 118 192 C 98 184 82 164 78 140 C 76 124 86 110 100 104 C 124 94 164 92 208 96 C 242 100 258 106 262 116 Z" />
+            <path class="hand-knuckle" d="M 110 110 Q 180 102 246 116" />
 
             <g class="finger-group" data-finger="R-Thumb" style="--fc:#94a3b8">
-              <g transform="rotate(-34 48 142)">
-                <rect class="finger-shape" x="34" y="102" width="30" height="72" rx="15" />
-                <rect class="finger-nail" x="40" y="108" width="18" height="14" rx="7" />
+              <text class="finger-label" x="36" y="100">Cái P</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 100 174 C 98 152 88 134 70 114 C 61 104 45 113 51 127 C 60 146 70 166 86 184 Z" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 67 117 C 62 110 51 116 55 124 L 59 128 C 64 127 68 123 67 117 Z" />
+                <path class="finger-joint" d="M 79 139 Q 71 142 66 149" />
+                <circle class="finger-tip-dot" cx="60" cy="120" r="3" />
               </g>
-              <text class="finger-label" x="22" y="106">Cái P</text>
             </g>
+
             <g class="finger-group" data-finger="R-Index" style="--fc:#2dd4bf">
-              <rect class="finger-shape" x="93" y="24" width="31" height="88" rx="15.5" />
-              <rect class="finger-nail" x="99" y="30" width="19" height="15" rx="7.5" />
-              <line class="finger-joint" x1="99" y1="70" x2="118" y2="70" />
-              <text class="finger-home-key" x="108.5" y="98">J</text>
-              <text class="finger-label" x="107" y="17">Trỏ P</text>
+              <text class="finger-label" x="135" y="-2">Trỏ P</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 150 108 L 148 37 C 147 21 124 22 123 38 L 123 110 Z" />
+                <path class="finger-sheen" d="M 140 42 L 140 94" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 143 36 C 143 27 128 27 128 36 L 128 42 C 134 44 139 44 143 42 Z" />
+                <path class="finger-joint" d="M 144 68 Q 135 66 127 68" />
+                <path class="finger-joint" d="M 145 83 Q 136 81 126 83" />
+                <rect class="finger-homing-ridge" x="130" y="103" width="12" height="2.4" rx="1.2" />
+                <circle class="finger-tip-dot" cx="135.5" cy="33" r="3.2" />
+                <text class="finger-home-key" x="136" y="98">J</text>
+              </g>
             </g>
+
             <g class="finger-group" data-finger="R-Middle" style="--fc:#38bdf8">
-              <rect class="finger-shape" x="132" y="10" width="32" height="98" rx="16" />
-              <rect class="finger-nail" x="139" y="16" width="18" height="16" rx="8" />
-              <line class="finger-joint" x1="138" y1="62" x2="158" y2="62" />
-              <text class="finger-home-key" x="148" y="93">K</text>
-              <text class="finger-label" x="148" y="3">Giữa P</text>
+              <text class="finger-label" x="178" y="-16">Giữa P</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 191 104 L 192 22 C 192 6 167 6 166 22 L 165 104 Z" />
+                <path class="finger-sheen" d="M 183 28 L 182 88" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 187 22 C 187 12 171 12 171 22 L 171 28 C 177 30 182 30 187 28 Z" />
+                <path class="finger-joint" d="M 187 58 Q 178 56 169 58" />
+                <path class="finger-joint" d="M 187 76 Q 178 74 169 76" />
+                <circle class="finger-tip-dot" cx="179" cy="18" r="3.4" />
+                <text class="finger-home-key" x="178" y="96">K</text>
+              </g>
             </g>
+
             <g class="finger-group" data-finger="R-Ring" style="--fc:#a78bfa">
-              <rect class="finger-shape" x="172" y="20" width="30" height="90" rx="15" />
-              <rect class="finger-nail" x="178" y="26" width="18" height="15" rx="7" />
-              <line class="finger-joint" x1="177" y1="68" x2="197" y2="68" />
-              <text class="finger-home-key" x="187" y="96">L</text>
-              <text class="finger-label" x="191" y="13">Áp út P</text>
+              <text class="finger-label" x="220" y="-4">Áp út P</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 230 108 L 233 36 C 233 20 210 19 209 35 L 206 106 Z" />
+                <path class="finger-sheen" d="M 225 40 L 223 94" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 228 34 C 228 25 214 25 214 34 L 214 40 C 219 42 224 42 228 40 Z" />
+                <path class="finger-joint" d="M 228 66 Q 219 64 210 66" />
+                <path class="finger-joint" d="M 228 82 Q 219 80 209 82" />
+                <circle class="finger-tip-dot" cx="221" cy="31" r="3.2" />
+                <text class="finger-home-key" x="218" y="99">L</text>
+              </g>
             </g>
+
             <g class="finger-group" data-finger="R-Pinky" style="--fc:#f472b6">
-              <rect class="finger-shape" x="210" y="42" width="28" height="76" rx="14" />
-              <rect class="finger-nail" x="216" y="48" width="16" height="14" rx="7" />
-              <line class="finger-joint" x1="215" y1="84" x2="233" y2="84" />
-              <text class="finger-home-key" x="224" y="106">;</text>
-              <text class="finger-label" x="226" y="34">Út P</text>
+              <text class="finger-label" x="258" y="18">Út P</text>
+              <g class="finger-articulate">
+                <path class="finger-shape" d="M 265 115 L 268 58 C 268 44 250 43 248 57 L 244 113 Z" />
+                <path class="finger-sheen" d="M 260 60 L 258 102" />
+                <path class="finger-nail" fill="url(#${gNail})" d="M 264 57 C 264 49 252 49 252 57 L 252 62 C 256 64 261 64 264 62 Z" />
+                <path class="finger-joint" d="M 264 84 Q 256 82 248 84" />
+                <path class="finger-joint" d="M 263 97 Q 256 95 247 97" />
+                <circle class="finger-tip-dot" cx="258" cy="54" r="3" />
+                <text class="finger-home-key" x="255" y="109">;</text>
+              </g>
             </g>
           </g>
         </svg>`;
+      }
+
+      function applyDockedHandReach(handsContainer, targetList) {
+        if (!handsContainer) return;
+        const groups = handsContainer.querySelectorAll('.finger-group');
+        const map = {};
+        (targetList || []).forEach((t) => { map[t.fingerId] = t; });
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+        groups.forEach((fg) => {
+          const fid = fg.dataset.finger;
+          const art = fg.querySelector('.finger-articulate');
+          const t = map[fid];
+          fg.classList.toggle('active-finger', Boolean(t && !t.isShift));
+          fg.classList.toggle('active-shift', Boolean(t && t.isShift));
+
+          if (!art) return;
+          if (!t || !t.code) {
+            art.style.transform = '';
+            return;
+          }
+          if (fid === 'L-Thumb' || fid === 'R-Thumb') {
+            const dir = fid === 'L-Thumb' ? 1 : -1;
+            art.style.transform = `translate(${dir * 4}px, -4px) rotate(${dir * 5}deg)`;
+            return;
+          }
+          const reach = getKeyReachMeta(t.code, fid);
+          const tx = clamp(reach.dx * 4.6, -12, 12);
+          const ty = clamp(reach.dy * 5.0 + (reach.dy === 0 ? 1.5 : 0), -8, 7);
+          const rot = clamp(reach.dx * 2.8, -9, 9);
+          const sy = reach.dy < 0 ? 1.03 : reach.dy > 0 ? 0.94 : 0.99;
+          art.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleY(${sy})`;
+        });
+      }
+
+      function createHandOverlay(stageEl, kbEl, svgEl, uid) {
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const FINGER_LIST = [
+          'L-Pinky', 'L-Ring', 'L-Middle', 'L-Index', 'L-Thumb',
+          'R-Thumb', 'R-Index', 'R-Middle', 'R-Ring', 'R-Pinky'
+        ];
+        const LEFT_FINGERS = ['L-Pinky', 'L-Ring', 'L-Middle', 'L-Index', 'L-Thumb'];
+        const RIGHT_FINGERS = ['R-Thumb', 'R-Index', 'R-Middle', 'R-Ring', 'R-Pinky'];
+
+        function svgElCreate(tag, attrs = {}) {
+          const el = document.createElementNS(SVG_NS, tag);
+          Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+          return el;
+        }
+
+        // Build persistent SVG DOM once
+        svgEl.innerHTML = '';
+        const defs = svgElCreate('defs');
+        const maskL = svgElCreate('linearGradient', { id: `${uid}-wrist-fade`, x1: '0', y1: '0', x2: '0', y2: '1' });
+        maskL.innerHTML = `<stop offset="0%" stop-color="var(--ov-palm-fill)"/><stop offset="82%" stop-color="var(--ov-palm-fill)"/><stop offset="100%" stop-color="transparent"/>`;
+        defs.appendChild(maskL);
+        svgEl.appendChild(defs);
+
+        const leftPalmEl = svgElCreate('path', { class: 'ov-palm', fill: `url(#${uid}-wrist-fade)` });
+        const rightPalmEl = svgElCreate('path', { class: 'ov-palm', fill: `url(#${uid}-wrist-fade)` });
+        const leftArchEl = svgElCreate('path', { class: 'ov-knuckle-arch' });
+        const rightArchEl = svgElCreate('path', { class: 'ov-knuckle-arch' });
+        svgEl.appendChild(leftPalmEl);
+        svgEl.appendChild(rightPalmEl);
+        svgEl.appendChild(leftArchEl);
+        svgEl.appendChild(rightArchEl);
+
+        const fingerNodes = {};
+        FINGER_LIST.forEach((fid) => {
+          const fInfo = FINGERS[fid];
+          const g = svgElCreate('g', { class: 'ov-finger-group', 'data-finger': fid });
+          g.style.setProperty('--fc', fInfo.color);
+          const pulse = svgElCreate('circle', { class: 'ov-finger-pulse', r: '10' });
+          const body = svgElCreate('path', { class: 'ov-finger-body' });
+          const sheen = svgElCreate('path', { class: 'ov-finger-sheen' });
+          const joint = svgElCreate('path', { class: 'ov-finger-joint' });
+          const nail = svgElCreate('ellipse', { class: 'ov-finger-nail' });
+          const homeDot = svgElCreate('circle', { class: 'ov-home-dot', r: '2.5' });
+          const ring = svgElCreate('circle', { class: 'ov-finger-ring', r: '10' });
+
+          g.appendChild(pulse);
+          g.appendChild(body);
+          g.appendChild(sheen);
+          g.appendChild(joint);
+          g.appendChild(nail);
+          g.appendChild(homeDot);
+          g.appendChild(ring);
+          svgEl.appendChild(g);
+          fingerNodes[fid] = { g, pulse, body, sheen, joint, nail, homeDot, ring };
+        });
+
+        const state = {
+          ready: false,
+          width: 0,
+          height: 0,
+          u: 48,
+          rowH: 44,
+          keys: {},
+          restTips: {},
+          restRoots: {},
+          restPalm: { left: { x: 0, y: 0 }, right: { x: 0, y: 0 } },
+          wristBase: { leftX: 0, rightX: 0, y: 0 },
+          targetTips: {},
+          currTips: {},
+          targetShift: { left: { x: 0, y: 0 }, right: { x: 0, y: 0 } },
+          currShift: { left: { x: 0, y: 0 }, right: { x: 0, y: 0 } },
+          lastTargets: [],
+          rafId: null,
+          lastFrameTs: 0
+        };
+
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+        function syncLayout() {
+          if (!stageEl || !kbEl) return false;
+          const stageRect = stageEl.getBoundingClientRect();
+          if (stageRect.width < 120 || stageRect.height < 120) return false;
+
+          state.width = stageRect.width;
+          state.height = stageRect.height;
+          svgEl.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+          svgEl.setAttribute('preserveAspectRatio', 'none');
+
+          const keys = {};
+          kbEl.querySelectorAll('.kb-key[data-code]').forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.width <= 0) return;
+            keys[el.dataset.code] = {
+              cx: r.left - stageRect.left + r.width / 2,
+              cy: r.top - stageRect.top + r.height / 2,
+              left: r.left - stageRect.left,
+              right: r.right - stageRect.left,
+              top: r.top - stageRect.top,
+              bottom: r.bottom - stageRect.top,
+              w: r.width,
+              h: r.height
+            };
+          });
+
+          if (!keys.KeyF || !keys.KeyJ || !keys.Space) return false;
+          state.keys = keys;
+          state.u = keys.KeyF.w;
+          state.rowH = keys.KeyF.h;
+
+          const u = state.u;
+          const rowH = state.rowH;
+          const kbBottom = keys.Space.bottom;
+
+          state.restTips = {
+            'L-Pinky':  { x: keys.KeyA.cx, y: keys.KeyA.cy + rowH * 0.14 },
+            'L-Ring':   { x: keys.KeyS.cx, y: keys.KeyS.cy + rowH * 0.10 },
+            'L-Middle': { x: keys.KeyD.cx, y: keys.KeyD.cy + rowH * 0.08 },
+            'L-Index':  { x: keys.KeyF.cx, y: keys.KeyF.cy + rowH * 0.10 },
+            'L-Thumb':  { x: keys.Space.left + keys.Space.w * 0.35, y: keys.Space.cy + rowH * 0.12 },
+            'R-Thumb':  { x: keys.Space.left + keys.Space.w * 0.65, y: keys.Space.cy + rowH * 0.12 },
+            'R-Index':  { x: keys.KeyJ.cx, y: keys.KeyJ.cy + rowH * 0.10 },
+            'R-Middle': { x: keys.KeyK.cx, y: keys.KeyK.cy + rowH * 0.08 },
+            'R-Ring':   { x: keys.KeyL.cx, y: keys.KeyL.cy + rowH * 0.10 },
+            'R-Pinky':  { x: keys.Semicolon.cx, y: keys.Semicolon.cy + rowH * 0.14 }
+          };
+
+          const knuckleY = Math.min(stageRect.height - rowH * 1.05, kbBottom + Math.max(8, rowH * 0.28));
+          const wristY = stageRect.height - 4;
+          const thumbRootY = Math.min(wristY - 12, knuckleY + rowH * 0.76);
+
+          state.restRoots = {
+            'L-Pinky':  { x: keys.KeyA.cx + u * 0.12, y: knuckleY + rowH * 0.24 },
+            'L-Ring':   { x: keys.KeyS.cx + u * 0.06, y: knuckleY + rowH * 0.08 },
+            'L-Middle': { x: keys.KeyD.cx + u * 0.02, y: knuckleY },
+            'L-Index':  { x: keys.KeyF.cx - u * 0.06, y: knuckleY + rowH * 0.08 },
+            'L-Thumb':  { x: keys.KeyF.cx + u * 0.52, y: thumbRootY },
+            'R-Thumb':  { x: keys.KeyJ.cx - u * 0.52, y: thumbRootY },
+            'R-Index':  { x: keys.KeyJ.cx + u * 0.06, y: knuckleY + rowH * 0.08 },
+            'R-Middle': { x: keys.KeyK.cx - u * 0.02, y: knuckleY },
+            'R-Ring':   { x: keys.KeyL.cx - u * 0.06, y: knuckleY + rowH * 0.08 },
+            'R-Pinky':  { x: keys.Semicolon.cx - u * 0.12, y: knuckleY + rowH * 0.24 }
+          };
+
+          state.wristBase = {
+            leftX: (state.restRoots['L-Pinky'].x + state.restRoots['L-Index'].x) / 2 + u * 0.12,
+            rightX: (state.restRoots['R-Index'].x + state.restRoots['R-Pinky'].x) / 2 - u * 0.12,
+            y: wristY
+          };
+
+          const wasReady = state.ready;
+          state.ready = true;
+          if (!wasReady) {
+            FINGER_LIST.forEach((fid) => {
+              state.currTips[fid] = { ...state.restTips[fid] };
+              state.targetTips[fid] = { ...state.restTips[fid] };
+            });
+          }
+          setTargets(state.lastTargets, true);
+          return true;
+        }
+
+        function setTargets(targetList, immediate = false) {
+          state.lastTargets = Array.isArray(targetList) ? targetList : [];
+          if (!state.ready && !syncLayout()) return;
+
+          const activeMap = {};
+          state.lastTargets.forEach((t) => { activeMap[t.fingerId] = t; });
+
+          const u = state.u;
+          const rowH = state.rowH;
+
+          // Compute palm shifts from active finger displacements
+          let lDx = 0, lDy = 0, lCount = 0;
+          let rDx = 0, rDy = 0, rCount = 0;
+
+          FINGER_LIST.forEach((fid) => {
+            const t = activeMap[fid];
+            if (!t || !t.code) return;
+            let dest = null;
+            if (t.code === 'Space') {
+              const sp = state.keys.Space;
+              dest = { x: sp.left + sp.w * (fid === 'L-Thumb' ? 0.35 : 0.65), y: sp.cy };
+            } else if (state.keys[t.code]) {
+              dest = { x: state.keys[t.code].cx, y: state.keys[t.code].cy };
+            }
+            if (!dest) return;
+            const dx = dest.x - state.restTips[fid].x;
+            const dy = dest.y - state.restTips[fid].y;
+            if (fid.startsWith('L-')) { lDx += dx; lDy += dy; lCount++; }
+            else { rDx += dx; rDy += dy; rCount++; }
+          });
+
+          state.targetShift.left = {
+            x: lCount ? clamp((lDx / lCount) * 0.24, -u * 0.48, u * 0.48) : 0,
+            y: lCount ? clamp((lDy / lCount) * 0.22, -rowH * 0.58, rowH * 0.42) : 0
+          };
+          state.targetShift.right = {
+            x: rCount ? clamp((rDx / rCount) * 0.24, -u * 0.48, u * 0.48) : 0,
+            y: rCount ? clamp((rDy / rCount) * 0.22, -rowH * 0.58, rowH * 0.42) : 0
+          };
+
+          FINGER_LIST.forEach((fid) => {
+            const t = activeMap[fid];
+            const node = fingerNodes[fid];
+            const isShift = Boolean(t && t.role === 'shift');
+            const isPressed = Boolean(t && t.role === 'pressed');
+            const isActive = Boolean(t && !isShift);
+
+            node.g.classList.toggle('is-active', isActive);
+            node.g.classList.toggle('is-pressed', isPressed);
+            node.g.classList.toggle('is-shift', isShift);
+
+            const handShift = fid.startsWith('L-') ? state.targetShift.left : state.targetShift.right;
+            if (t && t.code) {
+              if (t.code === 'Space') {
+                const sp = state.keys.Space;
+                state.targetTips[fid] = {
+                  x: sp.left + sp.w * (fid === 'L-Thumb' ? 0.35 : 0.65),
+                  y: sp.cy
+                };
+              } else if (state.keys[t.code]) {
+                state.targetTips[fid] = {
+                  x: state.keys[t.code].cx,
+                  y: state.keys[t.code].cy
+                };
+              } else {
+                state.targetTips[fid] = { ...state.restTips[fid] };
+              }
+            } else {
+              // Sympathetic subtle drift when sibling finger reaches
+              state.targetTips[fid] = {
+                x: state.restTips[fid].x + handShift.x * 0.28,
+                y: state.restTips[fid].y + handShift.y * 0.24
+              };
+            }
+          });
+
+          if (immediate) {
+            state.currShift.left = { ...state.targetShift.left };
+            state.currShift.right = { ...state.targetShift.right };
+            FINGER_LIST.forEach((fid) => {
+              state.currTips[fid] = { ...state.targetTips[fid] };
+            });
+            renderFrame();
+            return;
+          }
+
+          if (!state.rafId) {
+            state.lastFrameTs = performance.now();
+            state.rafId = requestAnimationFrame(stepAnimation);
+          }
+        }
+
+        function stepAnimation(now) {
+          const dt = Math.min(0.05, Math.max(0.008, (now - state.lastFrameTs) / 1000));
+          state.lastFrameTs = now;
+          const alpha = 1 - Math.pow(0.0004, dt);
+          let maxDelta = 0;
+
+          ['left', 'right'].forEach((h) => {
+            const dx = state.targetShift[h].x - state.currShift[h].x;
+            const dy = state.targetShift[h].y - state.currShift[h].y;
+            state.currShift[h].x += dx * alpha;
+            state.currShift[h].y += dy * alpha;
+            maxDelta = Math.max(maxDelta, Math.abs(dx), Math.abs(dy));
+          });
+
+          FINGER_LIST.forEach((fid) => {
+            const dx = state.targetTips[fid].x - state.currTips[fid].x;
+            const dy = state.targetTips[fid].y - state.currTips[fid].y;
+            state.currTips[fid].x += dx * alpha;
+            state.currTips[fid].y += dy * alpha;
+            maxDelta = Math.max(maxDelta, Math.abs(dx), Math.abs(dy));
+          });
+
+          renderFrame();
+
+          if (maxDelta > 0.22) {
+            state.rafId = requestAnimationFrame(stepAnimation);
+          } else {
+            state.currShift.left = { ...state.targetShift.left };
+            state.currShift.right = { ...state.targetShift.right };
+            FINGER_LIST.forEach((fid) => {
+              state.currTips[fid] = { ...state.targetTips[fid] };
+            });
+            renderFrame();
+            state.rafId = null;
+          }
+        }
+
+        function drawPalmAndArch(palmEl, archEl, outerRoot, innerRoot, thumbRoot, shift, wristX, wristY, isLeft) {
+          const u = state.u;
+          const s = isLeft ? 1 : -1;
+          const ox = outerRoot.x + shift.x - s * u * 0.28;
+          const oy = outerRoot.y + shift.y + u * 0.04;
+          const ix = innerRoot.x + shift.x + s * u * 0.28;
+          const iy = innerRoot.y + shift.y + u * 0.04;
+          const tx = thumbRoot.x + shift.x * 0.7 + s * u * 0.14;
+          const ty = thumbRoot.y + shift.y * 0.65;
+          const midX = (ox + ix) / 2;
+          const midY = Math.min(oy, iy) - u * 0.16;
+
+          const wOuterX = wristX - s * u * 1.15;
+          const wInnerX = wristX + s * u * 1.05;
+
+          const d = [
+            `M ${ox.toFixed(1)} ${oy.toFixed(1)}`,
+            `Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${ix.toFixed(1)} ${iy.toFixed(1)}`,
+            `Q ${(ix + s * u * 0.25).toFixed(1)} ${(ty - u * 0.15).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`,
+            `Q ${(wInnerX + s * u * 0.22).toFixed(1)} ${((ty + wristY) * 0.5).toFixed(1)} ${wInnerX.toFixed(1)} ${wristY.toFixed(1)}`,
+            `L ${wOuterX.toFixed(1)} ${wristY.toFixed(1)}`,
+            `Q ${(ox - s * u * 0.12).toFixed(1)} ${((oy + wristY) * 0.52).toFixed(1)} ${ox.toFixed(1)} ${oy.toFixed(1)} Z`
+          ].join(' ');
+          palmEl.setAttribute('d', d);
+
+          const ax1 = outerRoot.x + shift.x;
+          const ay1 = outerRoot.y + shift.y + u * 0.08;
+          const ax2 = innerRoot.x + shift.x;
+          const ay2 = innerRoot.y + shift.y + u * 0.08;
+          archEl.setAttribute('d', `M ${ax1.toFixed(1)} ${ay1.toFixed(1)} Q ${midX.toFixed(1)} ${(midY + u * 0.14).toFixed(1)} ${ax2.toFixed(1)} ${ay2.toFixed(1)}`);
+        }
+
+        function renderFinger(fid) {
+          const node = fingerNodes[fid];
+          const isLeft = fid.startsWith('L-');
+          const shift = isLeft ? state.currShift.left : state.currShift.right;
+          const baseRoot = state.restRoots[fid];
+          const tip = state.currTips[fid];
+          if (!baseRoot || !tip) return;
+
+          const isThumb = fid === 'L-Thumb' || fid === 'R-Thumb';
+          const rx = baseRoot.x + shift.x * (isThumb ? 0.65 : 0.92);
+          const ry = baseRoot.y + shift.y * (isThumb ? 0.6 : 0.92);
+          const tx = tip.x;
+          const ty = tip.y;
+
+          const dx = tx - rx;
+          const dy = ty - ry;
+          const len = Math.max(12, Math.hypot(dx, dy));
+          const ux = dx / len;
+          const uy = dy / len;
+          const px = -uy;
+          const py = ux;
+
+          const u = state.u;
+          const isPinky = fid.endsWith('Pinky');
+          const baseHalf = u * (isThumb ? 0.22 : isPinky ? 0.18 : 0.21);
+          const tipHalf = u * (isThumb ? 0.17 : isPinky ? 0.14 : 0.16);
+
+          const bLx = rx + px * baseHalf;
+          const bLy = ry + py * baseHalf;
+          const bRx = rx - px * baseHalf;
+          const bRy = ry - py * baseHalf;
+
+          // Pull shoulders slightly behind tip center so rounded fingertip cap centers on keycap
+          const capStartX = tx - ux * (tipHalf * 0.42);
+          const capStartY = ty - uy * (tipHalf * 0.42);
+          const tLx = capStartX + px * tipHalf;
+          const tLy = capStartY + py * tipHalf;
+          const tRx = capStartX - px * tipHalf;
+          const tRy = capStartY - py * tipHalf;
+
+          const capTipX = tx + ux * (tipHalf * 0.72);
+          const capTipY = ty + uy * (tipHalf * 0.72);
+
+          const bodyD = [
+            `M ${bLx.toFixed(1)} ${bLy.toFixed(1)}`,
+            `L ${tLx.toFixed(1)} ${tLy.toFixed(1)}`,
+            `Q ${(capTipX + px * tipHalf * 0.78).toFixed(1)} ${(capTipY + py * tipHalf * 0.78).toFixed(1)} ${capTipX.toFixed(1)} ${capTipY.toFixed(1)}`,
+            `Q ${(capTipX - px * tipHalf * 0.78).toFixed(1)} ${(capTipY - py * tipHalf * 0.78).toFixed(1)} ${tRx.toFixed(1)} ${tRy.toFixed(1)}`,
+            `L ${bRx.toFixed(1)} ${bRy.toFixed(1)}`,
+            `Q ${rx.toFixed(1)} ${(ry + baseHalf * 0.45).toFixed(1)} ${bLx.toFixed(1)} ${bLy.toFixed(1)} Z`
+          ].join(' ');
+          node.body.setAttribute('d', bodyD);
+
+          // Sheen along central ridge
+          const s1x = rx + ux * (len * 0.18);
+          const s1y = ry + uy * (len * 0.18);
+          const s2x = rx + ux * (len * 0.76);
+          const s2y = ry + uy * (len * 0.76);
+          node.sheen.setAttribute('d', `M ${s1x.toFixed(1)} ${s1y.toFixed(1)} L ${s2x.toFixed(1)} ${s2y.toFixed(1)}`);
+
+          // Joint crease at ~54% along finger
+          const jx = rx + ux * (len * 0.54);
+          const jy = ry + uy * (len * 0.54);
+          const jSpan = (baseHalf + tipHalf) * 0.36;
+          node.joint.setAttribute('d', `M ${(jx + px * jSpan).toFixed(1)} ${(jy + py * jSpan).toFixed(1)} L ${(jx - px * jSpan).toFixed(1)} ${(jy - py * jSpan).toFixed(1)}`);
+
+          // Fingernail oriented along finger axis
+          const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+          const nailCx = tx - ux * (tipHalf * 0.08);
+          const nailCy = ty - uy * (tipHalf * 0.08);
+          node.nail.setAttribute('cx', nailCx.toFixed(1));
+          node.nail.setAttribute('cy', nailCy.toFixed(1));
+          node.nail.setAttribute('rx', (tipHalf * 0.58).toFixed(1));
+          node.nail.setAttribute('ry', (tipHalf * 0.68).toFixed(1));
+          node.nail.setAttribute('transform', `rotate(${angleDeg.toFixed(1)} ${nailCx.toFixed(1)} ${nailCy.toFixed(1)})`);
+
+          // Home anchor dot & fingertip contact rings
+          const rest = state.restTips[fid];
+          node.homeDot.setAttribute('cx', rest.x.toFixed(1));
+          node.homeDot.setAttribute('cy', rest.y.toFixed(1));
+
+          const ringR = Math.max(8, tipHalf * 1.15);
+          node.ring.setAttribute('cx', tx.toFixed(1));
+          node.ring.setAttribute('cy', ty.toFixed(1));
+          node.ring.setAttribute('r', ringR.toFixed(1));
+          node.pulse.setAttribute('cx', tx.toFixed(1));
+          node.pulse.setAttribute('cy', ty.toFixed(1));
+        }
+
+        function renderFrame() {
+          if (!state.ready) return;
+          drawPalmAndArch(
+            leftPalmEl, leftArchEl,
+            state.restRoots['L-Pinky'], state.restRoots['L-Index'], state.restRoots['L-Thumb'],
+            state.currShift.left, state.wristBase.leftX, state.wristBase.y, true
+          );
+          drawPalmAndArch(
+            rightPalmEl, rightArchEl,
+            state.restRoots['R-Pinky'], state.restRoots['R-Index'], state.restRoots['R-Thumb'],
+            state.currShift.right, state.wristBase.rightX, state.wristBase.y, false
+          );
+          FINGER_LIST.forEach(renderFinger);
+        }
+
+        if (typeof ResizeObserver === 'function') {
+          const ro = new ResizeObserver(() => {
+            syncLayout();
+          });
+          ro.observe(stageEl);
+          ro.observe(kbEl);
+        }
+
+        return {
+          syncLayout,
+          setTargets,
+          clear() { setTargets([], false); }
+        };
       }
 
       function renderStarsHTML(count) {
@@ -4025,10 +5177,19 @@
           const pct = Math.round((passed / total) * 100);
           const avgWpm = passed ? Math.round(wpmSum / passed) : 0;
           const avgAcc = passed ? Math.round(accSum / passed) : 0;
+          const nextId = this.findNextUnfinished();
 
           document.getElementById('rm-total-count-text').textContent = total;
           document.getElementById('rm-progress-label').textContent = `${passed} / ${total} bài (${pct}%)`;
           document.getElementById('rm-progress-fill').style.width = `${pct}%`;
+          const ringCircle = document.getElementById('rm-ring-circle');
+          const ringPctEl = document.getElementById('rm-ring-pct');
+          if (ringCircle) {
+            const circ = 182.21;
+            ringCircle.style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(2);
+          }
+          if (ringPctEl) ringPctEl.textContent = `${pct}%`;
+
           document.getElementById('rm-stat-passed').textContent = `${passed}/${total}`;
           document.getElementById('rm-stat-wpm').textContent = avgWpm;
           document.getElementById('rm-stat-acc').textContent = `${avgAcc}%`;
@@ -4053,7 +5214,7 @@
                   </div>
                 </div>
                 <div class="stage-target">
-                  <span class="badge">🎯 Mục tiêu: ${stage.targetWpm} WPM • ≥${stage.targetAcc}%</span>
+                  <span class="badge">Mục tiêu: ${stage.targetWpm} WPM • ≥${stage.targetAcc}%</span>
                   <span class="badge ${stageDone === stage.lessons.length ? 'badge-good' : ''}">
                     ${stageDone}/${stage.lessons.length} hoàn thành
                   </span>
@@ -4066,19 +5227,22 @@
             stage.lessons.forEach((lesson) => {
               const full = ALL_LESSONS.find((x) => x.id === lesson.id);
               const rec = prog[lesson.id];
+              const isCompleted = Boolean(rec && rec.stars >= 1);
+              const isRec = !isCompleted && lesson.id === nextId;
               const card = document.createElement('div');
-              card.className = 'lesson-card' + (rec && rec.stars >= 1 ? ' completed' : '');
+              card.className = 'lesson-card' + (isCompleted ? ' completed' : '') + (isRec ? ' recommended' : '');
 
               const keysHtml = lesson.keys.map((k) => `<span class="key-chip">${escapeHtml(k)}</span>`).join('');
               const recHtml = rec
                 ? `Kỷ lục: <strong>${rec.bestWpm} WPM</strong> • <strong>${rec.bestAcc}%</strong>`
                 : 'Chưa luyện tập';
+              const recBadge = isRec ? '<span class="lesson-rec-pill">Tiếp theo</span>' : '';
 
               card.innerHTML = `
                 <div>
                   <div class="lesson-top">
                     <div>
-                      <div class="lesson-num">Bài ${full.globalIndex}</div>
+                      <div class="lesson-num">Bài ${full.globalIndex}${recBadge}</div>
                       <div class="lesson-name">${escapeHtml(lesson.name)}</div>
                     </div>
                     <div>${renderStarsHTML(rec ? rec.stars : 0)}</div>
@@ -4128,13 +5292,13 @@
                 this.clearHighlight();
               } else {
                 this.lockedFinger = targetFinger;
-                this.highlightFinger(targetFinger);
+                this.highlightFinger(targetFinger, key.code);
               }
             }
           );
 
           const handsWrap = document.getElementById('map-hands-container');
-          handsWrap.innerHTML = buildHandsSVG();
+          handsWrap.innerHTML = buildHandsSVG('map');
 
           handsWrap.querySelectorAll('.finger-group').forEach((fg) => {
             const fId = fg.dataset.finger;
@@ -4239,12 +5403,10 @@
           });
 
           const handsWrap = document.getElementById('map-hands-container');
-          handsWrap.querySelectorAll('.finger-group').forEach((fg) => {
-            const isActive = (matchGroup === 'Thumbs')
-              ? (fg.dataset.finger === 'L-Thumb' || fg.dataset.finger === 'R-Thumb')
-              : fg.dataset.finger === fId;
-            fg.classList.toggle('active-finger', isActive);
-          });
+          const reachTargets = (matchGroup === 'Thumbs')
+            ? [{ fingerId: 'L-Thumb', code: specificKeyCode }, { fingerId: 'R-Thumb', code: specificKeyCode }]
+            : [{ fingerId: fId, code: specificKeyCode }];
+          applyDockedHandReach(handsWrap, reachTargets);
 
           document.querySelectorAll('#map-legend .legend-chip').forEach((c) => {
             c.classList.toggle('active', c.dataset.finger === fId || (matchGroup === 'Thumbs' && c.dataset.finger === 'R-Thumb'));
@@ -4260,7 +5422,7 @@
           const kbEl = document.getElementById('map-keyboard');
           kbEl.classList.remove('kb-dimmed');
           kbEl.querySelectorAll('.kb-key').forEach((el) => el.classList.remove('map-highlight'));
-          document.querySelectorAll('#map-hands-container .finger-group').forEach((fg) => fg.classList.remove('active-finger'));
+          applyDockedHandReach(document.getElementById('map-hands-container'), []);
           document.querySelectorAll('#map-legend .legend-chip').forEach((c) => c.classList.remove('active'));
           document.querySelectorAll('#finger-table-body tr').forEach((r) => r.classList.remove('selected-row'));
         },
@@ -4286,7 +5448,7 @@
         liveEnabled: true,
         lockedFinger: null,
         pressedCodes: new Set(),
-        history: [],
+        overlay: null,
 
         init() {
           const kbEl = document.getElementById('sim-keyboard');
@@ -4297,8 +5459,15 @@
             (key) => { this.simulateVirtualPress(key); }
           );
 
+          this.overlay = createHandOverlay(
+            document.getElementById('sim-kb-stage'),
+            kbEl,
+            document.getElementById('sim-hand-overlay'),
+            'sim-ov'
+          );
+
           const handsWrap = document.getElementById('sim-hands-container');
-          handsWrap.innerHTML = buildHandsSVG();
+          handsWrap.innerHTML = buildHandsSVG('sim');
 
           handsWrap.querySelectorAll('.finger-group').forEach((fg) => {
             const fId = fg.dataset.finger;
@@ -4348,6 +5517,13 @@
             legendEl.appendChild(chip);
           });
 
+          document.getElementById('btn-sim-overlay').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            Store.data.settings.simHandOverlay = !(Store.data.settings.simHandOverlay !== false);
+            Store.save();
+            this.syncOverlayState();
+          });
+
           document.getElementById('btn-sim-live').addEventListener('click', (e) => {
             e.currentTarget.blur();
             this.liveEnabled = !this.liveEnabled;
@@ -4373,14 +5549,31 @@
             this.resetBannerIdle();
           });
 
-          document.getElementById('btn-sim-clear-history').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            this.history = [];
-            this.renderHistory();
-          });
-
+          this.syncOverlayState();
           this.updateInspector('L-Pinky');
-          this.renderHistory();
+        },
+
+        syncOverlayState() {
+          const on = Store.data.settings.simHandOverlay !== false;
+          document.getElementById('btn-sim-overlay').classList.toggle('active', on);
+          document.getElementById('sim-kb-stage').classList.toggle('has-hand-overlay', on);
+          if (on && App.activeTab === 'simulator') {
+            this.overlay.syncLayout();
+            this.syncPressedVisuals();
+            requestAnimationFrame(() => {
+              this.overlay.syncLayout();
+              this.syncPressedVisuals();
+            });
+          }
+        },
+
+        onTabActivated() {
+          if (Store.data.settings.simHandOverlay !== false) {
+            requestAnimationFrame(() => {
+              this.overlay.syncLayout();
+              this.syncPressedVisuals();
+            });
+          }
         },
 
         resolveFingerForCode(code) {
@@ -4514,17 +5707,8 @@
           fingerBadge.style.background = `${f.color}28`;
 
           document.getElementById('sim-home-badge').textContent = `Phím gốc: ${f.home}`;
+          document.getElementById('sim-reach-badge').textContent = getKeyReachMeta(primaryCode, fId).label;
           document.getElementById('sim-live-desc').textContent = `${f.tip} (Mã phím vật lý: ${primaryCode})`;
-
-          // Hợp nhất thông minh: nếu mục mới nhất là modifier đang giữ và phím hiện tại là phím chính, nâng cấp mục đó thành tổ hợp
-          const entry = { label: comboText, code: primaryCode, fingerId: fId, color: f.color, isModOnly: this.isModifierCode(primaryCode) };
-          if (!entry.isModOnly && activeMods.length > 0 && this.history.length > 0 && this.history[0].isModOnly && activeMods.includes(this.history[0].code)) {
-            this.history[0] = entry;
-          } else {
-            this.history.unshift(entry);
-            if (this.history.length > 12) this.history.length = 12;
-          }
-          this.renderHistory();
 
           this.updateInspector(fId);
           this.syncPressedVisuals();
@@ -4539,33 +5723,35 @@
             el.classList.toggle('sim-pressed', this.pressedCodes.has(el.dataset.code));
           });
 
-          const activeFingers = new Set();
-          const shiftFingers = new Set();
+          const targets = [];
+          const activeSet = new Set();
+          const shiftSet = new Set();
+
           this.pressedCodes.forEach((code) => {
             if (code === 'Space') {
-              activeFingers.add('L-Thumb');
-              activeFingers.add('R-Thumb');
+              activeSet.add('L-Thumb');
+              activeSet.add('R-Thumb');
+              targets.push({ fingerId: 'L-Thumb', code: 'Space', role: 'pressed', isShift: false });
+              targets.push({ fingerId: 'R-Thumb', code: 'Space', role: 'pressed', isShift: false });
             } else {
               const fid = this.resolveFingerForCode(code);
               if (fid) {
-                if ((code === 'ShiftLeft' || code === 'ShiftRight') && this.pressedCodes.size > 1) {
-                  shiftFingers.add(fid);
-                } else {
-                  activeFingers.add(fid);
-                }
+                const isShift = (code === 'ShiftLeft' || code === 'ShiftRight') && this.pressedCodes.size > 1;
+                if (isShift) shiftSet.add(fid);
+                else activeSet.add(fid);
+                targets.push({ fingerId: fid, code, role: isShift ? 'shift' : 'pressed', isShift });
               }
             }
           });
 
-          handsWrap.querySelectorAll('.finger-group').forEach((fg) => {
-            const fid = fg.dataset.finger;
-            fg.classList.toggle('active-finger', activeFingers.has(fid));
-            fg.classList.toggle('active-shift', shiftFingers.has(fid));
-          });
+          applyDockedHandReach(handsWrap, targets);
+          if (this.overlay && Store.data.settings.simHandOverlay !== false) {
+            this.overlay.setTargets(targets);
+          }
 
           document.querySelectorAll('#sim-legend .legend-chip').forEach((c) => {
             const cf = c.dataset.finger;
-            const on = activeFingers.has(cf) || shiftFingers.has(cf) || (cf === 'R-Thumb' && activeFingers.has('L-Thumb'));
+            const on = activeSet.has(cf) || shiftSet.has(cf) || (cf === 'R-Thumb' && activeSet.has('L-Thumb'));
             c.classList.toggle('active', on);
           });
 
@@ -4589,12 +5775,19 @@
             el.classList.toggle('map-highlight', matches);
           });
 
-          handsWrap.querySelectorAll('.finger-group').forEach((fg) => {
-            const isAct = matchGroup === 'Thumbs'
-              ? (fg.dataset.finger === 'L-Thumb' || fg.dataset.finger === 'R-Thumb')
-              : fg.dataset.finger === fId;
-            fg.classList.toggle('active-finger', isAct);
-          });
+          const ovCode = specificCode || FINGER_HOME_CODE[fId];
+          const ovTargets = matchGroup === 'Thumbs'
+            ? [{ fingerId: 'L-Thumb', code: ovCode, role: 'primary' }, { fingerId: 'R-Thumb', code: ovCode, role: 'primary' }]
+            : [{ fingerId: fId, code: ovCode, role: 'primary' }];
+
+          const dockedTargets = matchGroup === 'Thumbs'
+            ? [{ fingerId: 'L-Thumb', code: specificCode, isShift: false }, { fingerId: 'R-Thumb', code: specificCode, isShift: false }]
+            : [{ fingerId: fId, code: specificCode, isShift: false }];
+
+          applyDockedHandReach(handsWrap, dockedTargets);
+          if (this.overlay && Store.data.settings.simHandOverlay !== false) {
+            this.overlay.setTargets(ovTargets);
+          }
 
           document.querySelectorAll('#sim-legend .legend-chip').forEach((c) => {
             c.classList.toggle('active', c.dataset.finger === fId || (matchGroup === 'Thumbs' && c.dataset.finger === 'R-Thumb'));
@@ -4608,7 +5801,10 @@
           kbEl.classList.remove('kb-dimmed');
           kbEl.querySelectorAll('.kb-key').forEach((el) => el.classList.remove('map-highlight'));
           if (this.pressedCodes.size === 0) {
-            document.querySelectorAll('#sim-hands-container .finger-group').forEach((fg) => fg.classList.remove('active-finger', 'active-shift'));
+            applyDockedHandReach(document.getElementById('sim-hands-container'), []);
+            if (this.overlay && Store.data.settings.simHandOverlay !== false) {
+              this.overlay.setTargets([]);
+            }
             document.querySelectorAll('#sim-legend .legend-chip').forEach((c) => c.classList.remove('active'));
           }
         },
@@ -4627,30 +5823,9 @@
           fingerBadge.style.background = 'rgba(56, 189, 248, 0.16)';
 
           document.getElementById('sim-home-badge').textContent = 'Phím gốc: F / J';
+          document.getElementById('sim-reach-badge').textContent = '• Hàng cơ sở';
           document.getElementById('sim-shift-warn').classList.remove('show');
-          document.getElementById('sim-live-desc').textContent = 'Nhấn bất kỳ phím nào (kể cả tổ hợp Shift Trái/Phải + chữ, Ctrl, Alt, Space) — nhận diện chuẩn theo vị trí vật lý dù đang bật Unikey/CapsLock.';
-        },
-
-        renderHistory() {
-          const listEl = document.getElementById('sim-history-list');
-          if (!this.history.length) {
-            listEl.innerHTML = '<span>Chưa có phím nào — hãy thử bấm F, J, R hoặc Shift Trái + K...</span>';
-            return;
-          }
-          listEl.innerHTML = '';
-          this.history.forEach((item, idx) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'sim-hist-chip' + (idx === 0 ? ' newest' : '');
-            btn.style.borderColor = item.color;
-            btn.innerHTML = `<span class="sim-hist-dot" style="background:${item.color};"></span>${escapeHtml(item.label)}`;
-            btn.title = `Xem ngón phụ trách phím ${item.label}`;
-            btn.addEventListener('click', () => {
-              this.lockedFinger = item.fingerId;
-              this.highlightFingerOnly(item.fingerId, item.code);
-            });
-            listEl.appendChild(btn);
-          });
+          document.getElementById('sim-live-desc').textContent = 'Nhấn bất kỳ phím nào (kể cả tổ hợp Shift Trái/Phải + chữ, Ctrl, Alt, Space) — ngón tay ảo sẽ vươn trực tiếp đến đúng vị trí phím vật lý dù đang bật Unikey/CapsLock.';
         },
 
         updateInspector(fId) {
@@ -4684,7 +5859,8 @@
         }
         container.innerHTML = '';
         container.appendChild(frag);
-        container.scrollTop = 0;
+        const scrollBox = container.classList.contains('typing-text-layer') ? container.parentElement : container;
+        if (scrollBox) scrollBox.scrollTop = 0;
       }
 
       function appendSpanElements(container, chunkText) {
@@ -4731,14 +5907,51 @@
           if (sp.className !== cls) sp.className = cls;
         }
 
-        if (spans[len]) {
+        const scrollBox = container.classList.contains('typing-text-layer') ? container.parentElement : container;
+        if (scrollBox && spans[len]) {
           const cur = spans[len];
           const top = cur.offsetTop;
-          const viewH = container.clientHeight;
+          const viewH = scrollBox.clientHeight;
           const targetScroll = Math.max(0, top - Math.round(viewH * 0.34));
-          if (top > container.scrollTop + viewH - 44 || top < container.scrollTop + 4) {
-            container.scrollTop = targetScroll;
+          if (top > scrollBox.scrollTop + viewH - 44 || top < scrollBox.scrollTop + 4) {
+            scrollBox.scrollTop = targetScroll;
           }
+        }
+      }
+
+      const _caretIdleTimers = new WeakMap();
+      function updateTypingCaret(viewportEl, textLayerEl, caretEl, cursorIdx, isTypingActive) {
+        if (!viewportEl || !textLayerEl || !caretEl) return;
+        const spans = textLayerEl.children;
+        if (!spans.length) {
+          caretEl.style.opacity = '0';
+          return;
+        }
+        caretEl.style.opacity = '';
+        const baseLeft = textLayerEl.offsetLeft;
+        const baseTop = textLayerEl.offsetTop;
+        let x = 0;
+        let y = 0;
+        let h = 28;
+        if (cursorIdx < spans.length) {
+          const sp = spans[cursorIdx];
+          x = baseLeft + sp.offsetLeft;
+          y = baseTop + sp.offsetTop + 3;
+          h = Math.max(22, sp.offsetHeight - 6);
+        } else {
+          const last = spans[spans.length - 1];
+          x = baseLeft + last.offsetLeft + last.offsetWidth;
+          y = baseTop + last.offsetTop + 3;
+          h = Math.max(22, last.offsetHeight - 6);
+        }
+        caretEl.style.height = `${h}px`;
+        caretEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+
+        if (isTypingActive) {
+          caretEl.classList.add('is-typing');
+          clearTimeout(_caretIdleTimers.get(caretEl));
+          const tid = setTimeout(() => caretEl.classList.remove('is-typing'), 450);
+          _caretIdleTimers.set(caretEl, tid);
         }
       }
 
@@ -4773,6 +5986,7 @@
         virtualShift: false,
         flashTimers: new Map(),
         shiftCoachTimer: null,
+        overlay: null,
 
         init() {
           const sel = document.getElementById('arena-lesson-select');
@@ -4795,12 +6009,19 @@
             if (sel.value !== 'weak_drill') this.loadLesson(sel.value);
           });
 
+          const kbEl = document.getElementById('arena-keyboard');
           buildKeyboardDOM(
-            document.getElementById('arena-keyboard'),
+            kbEl,
             null, null,
             (key) => this.handleVirtualKeyClick(key)
           );
-          document.getElementById('arena-hands-container').innerHTML = buildHandsSVG();
+          this.overlay = createHandOverlay(
+            document.getElementById('arena-kb-stage'),
+            kbEl,
+            document.getElementById('arena-hand-overlay'),
+            'arena-ov'
+          );
+          document.getElementById('arena-hands-container').innerHTML = buildHandsSVG('arena');
 
           this.practiceMode = Store.data.settings.practiceMode || 'free';
           this.useBuiltinTelex = Boolean(Store.data.settings.telexBuiltin);
@@ -4861,26 +6082,40 @@
             this.focusTypingTarget();
           });
 
-          document.getElementById('toggle-hands').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            Store.data.settings.hands = !Store.data.settings.hands;
-            Store.save();
-            this.syncSettingButtons();
-            this.focusTypingTarget();
+          document.querySelectorAll('#arena-hand-mode-group .seg-btn').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.currentTarget.blur();
+              const mode = btn.dataset.handMode;
+              Store.data.settings.handMode = mode;
+              Store.data.settings.hands = mode !== 'off';
+              Store.save();
+              this.syncSettingButtons();
+              if (mode === 'overlay') {
+                this.overlay.syncLayout();
+                this.updateNextGuidance();
+                requestAnimationFrame(() => {
+                  this.overlay.syncLayout();
+                  this.updateNextGuidance();
+                });
+              } else {
+                this.updateNextGuidance();
+              }
+              this.focusTypingTarget();
+            });
           });
 
           document.getElementById('toggle-zen').addEventListener('click', (e) => {
             e.currentTarget.blur();
             document.body.classList.toggle('zen-mode');
             this.syncSettingButtons();
-            this.focusTypingTarget();
+            this.onTabActivated();
           });
 
           document.getElementById('arena-zen-exit-hint').addEventListener('click', (e) => {
             e.currentTarget.blur();
             document.body.classList.remove('zen-mode');
             this.syncSettingButtons();
-            this.focusTypingTarget();
+            this.onTabActivated();
           });
 
           document.getElementById('btn-arena-pause').addEventListener('click', (e) => {
@@ -4956,23 +6191,36 @@
           const imeInput = document.getElementById('arena-ime-input');
           stageEl.classList.add('focused');
           if (this.isNativeImeActive()) {
-            imeInput.focus();
+            imeInput.focus({ preventScroll: true });
             const vlen = imeInput.value.length;
             try { imeInput.setSelectionRange(vlen, vlen); } catch (_) {}
           } else {
-            stageEl.focus();
+            stageEl.focus({ preventScroll: true });
           }
         },
 
         syncSettingButtons() {
           const s = Store.data.settings;
-          document.getElementById('toggle-sound').classList.toggle('active', s.sound);
-          document.getElementById('toggle-sound').textContent = s.sound ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+          const handMode = ['overlay', 'docked', 'off'].includes(s.handMode) ? s.handMode : 'overlay';
+
+          const sndBtn = document.getElementById('toggle-sound');
+          sndBtn.classList.toggle('active', s.sound);
+          sndBtn.innerHTML = s.sound
+            ? `${ICONS.soundOn}<span>Âm thanh</span>`
+            : `${ICONS.soundOff}<span>Tắt tiếng</span>`;
+
           document.getElementById('toggle-colors').classList.toggle('active', s.colors);
           document.getElementById('arena-keyboard').classList.toggle('kb-colored', s.colors);
-          document.getElementById('toggle-hands').classList.toggle('active', s.hands);
-          document.getElementById('arena-hands-card').style.display = s.hands ? 'flex' : 'none';
-          document.getElementById('arena-visual-deck').classList.toggle('no-hands', !s.hands);
+
+          document.getElementById('arena-kb-stage').classList.toggle('has-hand-overlay', handMode === 'overlay');
+          document.getElementById('arena-hands-card').style.display = handMode === 'docked' ? 'flex' : 'none';
+          const deck = document.getElementById('arena-visual-deck');
+          deck.classList.toggle('overlay-mode', handMode === 'overlay');
+          deck.classList.toggle('no-hands', handMode === 'off');
+
+          document.querySelectorAll('#arena-hand-mode-group .seg-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.handMode === handMode);
+          });
 
           const modeBtn = document.getElementById('toggle-arena-mode');
           modeBtn.classList.toggle('warn-active', this.practiceMode === 'stop');
@@ -4980,7 +6228,7 @@
 
           const telexBtn = document.getElementById('toggle-arena-telex');
           telexBtn.classList.toggle('active', this.useBuiltinTelex);
-          telexBtn.textContent = this.useBuiltinTelex ? '🇻🇳 Telex nội bộ: BẬT' : '🇻🇳 Telex nội bộ: TẮT';
+          telexBtn.textContent = this.useBuiltinTelex ? 'Telex nội bộ: BẬT' : 'Telex nội bộ: TẮT';
 
           const metBtn = document.getElementById('toggle-metronome');
           metBtn.classList.toggle('active', Boolean(s.metronome));
@@ -4989,6 +6237,23 @@
           metBtn.textContent = s.metronome ? `🎵 Nhịp: ${bpm} BPM` : '🎵 Nhịp';
 
           document.getElementById('toggle-zen').classList.toggle('active', document.body.classList.contains('zen-mode'));
+        },
+
+        onTabActivated() {
+          requestAnimationFrame(() => {
+            if (Store.data.settings.handMode === 'overlay' && this.overlay) {
+              this.overlay.syncLayout();
+              this.updateNextGuidance();
+            }
+            updateTypingCaret(
+              document.getElementById('arena-viewport'),
+              document.getElementById('arena-text-display'),
+              document.getElementById('arena-caret'),
+              this.typed.length,
+              false
+            );
+            this.focusTypingTarget();
+          });
         },
 
         updateImeInputVisibility() {
@@ -5102,7 +6367,7 @@
 
           this.updateImeInputVisibility();
           buildSpanElements(document.getElementById('arena-text-display'), this.text);
-          this.refreshSpanClasses(0, 0);
+          this.refreshSpanClasses(0, 0, false);
           this.updateMetrics();
           this.updateNextGuidance();
           this.focusTypingTarget();
@@ -5151,10 +6416,17 @@
           this.metronomeTimer = null;
         },
 
-        refreshSpanClasses(fromIdx = 0, toIdx = this.text.length - 1) {
+        refreshSpanClasses(fromIdx = 0, toIdx = this.text.length - 1, isTypingActive = false) {
           const disp = document.getElementById('arena-text-display');
           const activeWordStart = getWordStartIndex(this.text, this.typed.length);
           updateSpanRange(disp, this.text, this.typed, fromIdx, toIdx, activeWordStart, this.isImeMode);
+          updateTypingCaret(
+            document.getElementById('arena-viewport'),
+            disp,
+            document.getElementById('arena-caret'),
+            this.typed.length,
+            isTypingActive
+          );
           this.prevSpanLen = this.typed.length;
         },
 
@@ -5225,7 +6497,7 @@
               this.finalizedWordEnd = Math.min(this.finalizedWordEnd, this.typed.length);
               AudioEngine.playKeyClick();
               this.flashKey('Backspace', true);
-              this.refreshSpanClasses(Math.max(0, this.typed.length - 1), oldLen);
+              this.refreshSpanClasses(Math.max(0, this.typed.length - 1), oldLen, true);
               this.updateMetrics();
               this.updateNextGuidance();
             }
@@ -5290,7 +6562,7 @@
             if (keyCode) this.flashKey(keyCode, isGoodStep);
             const prevLen = this.typed.length;
             this.typed = nextTyped;
-            this.refreshSpanClasses(Math.min(wordStart, prevLen), Math.max(prevLen, nextTyped.length) + 1);
+            this.refreshSpanClasses(Math.min(wordStart, prevLen), Math.max(prevLen, nextTyped.length) + 1, true);
             this.updateMetrics();
             this.updateNextGuidance();
 
@@ -5365,7 +6637,7 @@
           if (this.typed.length < this.finalizedWordEnd) {
             this.finalizedWordEnd = getWordStartIndex(this.text, this.typed.length);
           }
-          this.refreshSpanClasses(Math.min(activeStart, prevLen), Math.max(prevLen, clamped.length) + 1);
+          this.refreshSpanClasses(Math.min(activeStart, prevLen), Math.max(prevLen, clamped.length) + 1, true);
           this.updateMetrics();
           this.updateNextGuidance();
 
@@ -5390,7 +6662,7 @@
               if (this.isNativeImeActive()) document.getElementById('arena-ime-input').value = this.typed;
               AudioEngine.playKeyClick();
               this.flashKey('Backspace', true);
-              this.refreshSpanClasses(Math.max(0, this.typed.length - 1), oldLen);
+              this.refreshSpanClasses(Math.max(0, this.typed.length - 1), oldLen, true);
               this.updateMetrics();
               this.updateNextGuidance();
             }
@@ -5441,7 +6713,7 @@
 
           if (keyCode) this.flashKey(keyCode, isCorrect);
           this.typed += ch;
-          this.refreshSpanClasses(Math.max(0, idx - 1), idx + 1);
+          this.refreshSpanClasses(Math.max(0, idx - 1), idx + 1, true);
           this.updateMetrics();
           this.updateNextGuidance();
 
@@ -5518,12 +6790,14 @@
           const kb = document.getElementById('arena-keyboard');
           const hands = document.getElementById('arena-hands-container');
           kb.querySelectorAll('.kb-key').forEach((k) => k.classList.remove('next-target', 'next-shift'));
-          hands.querySelectorAll('.finger-group').forEach((f) => f.classList.remove('active-finger', 'active-shift'));
 
           const nextChar = this.text[this.typed.length];
           if (nextChar === undefined) {
             document.getElementById('prompt-key-char').textContent = '✓';
             document.getElementById('prompt-finger-text').textContent = 'Đã hoàn thành văn bản!';
+            document.getElementById('prompt-reach-badge').textContent = '✓ Hoàn thành';
+            applyDockedHandReach(hands, []);
+            if (this.overlay) this.overlay.setTargets([]);
             return;
           }
 
@@ -5547,6 +6821,7 @@
             promptMsg = `${fInfo.name} (Gốc: ${fInfo.home})`;
           }
           document.getElementById('prompt-finger-text').textContent = promptMsg;
+          document.getElementById('prompt-reach-badge').textContent = getKeyReachMeta(guide.code, guide.finger).label;
 
           if (guide.code) {
             const keyEl = kb.querySelector(`.kb-key[data-code="${guide.code}"]`);
@@ -5557,18 +6832,20 @@
             if (shiftEl) shiftEl.classList.add('next-shift');
           }
 
+          const targets = [];
           if (guide.fingerGroup === 'Thumbs') {
-            const rt = hands.querySelector('.finger-group[data-finger="R-Thumb"]');
-            const lt = hands.querySelector('.finger-group[data-finger="L-Thumb"]');
-            if (rt) rt.classList.add('active-finger');
-            if (lt) lt.classList.add('active-finger');
+            targets.push({ fingerId: 'R-Thumb', code: 'Space', role: 'primary', isShift: false });
+            targets.push({ fingerId: 'L-Thumb', code: 'Space', role: 'primary', isShift: false });
           } else {
-            const fg = hands.querySelector(`.finger-group[data-finger="${guide.finger}"]`);
-            if (fg) fg.classList.add('active-finger');
+            targets.push({ fingerId: guide.finger, code: guide.code, role: 'primary', isShift: false });
           }
           if (guide.needShift) {
-            const sfg = hands.querySelector(`.finger-group[data-finger="${guide.needShift.finger}"]`);
-            if (sfg) sfg.classList.add('active-shift');
+            targets.push({ fingerId: guide.needShift.finger, code: guide.needShift.code, role: 'shift', isShift: true });
+          }
+
+          applyDockedHandReach(hands, targets);
+          if (this.overlay && Store.data.settings.handMode === 'overlay') {
+            this.overlay.setTargets(targets);
           }
         },
 
@@ -5825,7 +7102,23 @@
         syncTelexBtn() {
           const btn = document.getElementById('toggle-st-telex');
           btn.classList.toggle('active', this.useBuiltinTelex);
-          btn.textContent = this.useBuiltinTelex ? '🇻🇳 Telex nội bộ: BẬT' : '🇻🇳 Telex nội bộ: TẮT';
+          btn.textContent = this.useBuiltinTelex ? 'Telex nội bộ: BẬT' : 'Telex nội bộ: TẮT';
+        },
+
+        onTabActivated() {
+          requestAnimationFrame(() => {
+            updateTypingCaret(
+              document.getElementById('st-viewport'),
+              document.getElementById('st-text-display'),
+              document.getElementById('st-caret'),
+              this.typed.length,
+              false
+            );
+            this.focusTypingTarget();
+            if (this.finished && this.wpmSeries.length) {
+              this.drawChart(this.lastFinalWpm);
+            }
+          });
         },
 
         updateImeBadge() {
@@ -5848,11 +7141,11 @@
           const imeInput = document.getElementById('st-ime-input');
           stage.classList.add('focused');
           if (this.isNativeImeActive()) {
-            imeInput.focus();
+            imeInput.focus({ preventScroll: true });
             const vlen = imeInput.value.length;
             try { imeInput.setSelectionRange(vlen, vlen); } catch (_) {}
           } else {
-            stage.focus();
+            stage.focus({ preventScroll: true });
           }
         },
 
@@ -5947,7 +7240,7 @@
 
           const disp = document.getElementById('st-text-display');
           buildSpanElements(disp, this.text);
-          this.refreshSpans(0, 0);
+          this.refreshSpans(0, 0, false);
           this.updateLiveStats();
           this.focusTypingTarget();
         },
@@ -5970,10 +7263,17 @@
           this.onTick();
         },
 
-        refreshSpans(fromIdx = 0, toIdx = this.text.length - 1) {
+        refreshSpans(fromIdx = 0, toIdx = this.text.length - 1, isTypingActive = false) {
           const disp = document.getElementById('st-text-display');
           const activeStart = getWordStartIndex(this.text, this.typed.length);
           updateSpanRange(disp, this.text, this.typed, fromIdx, toIdx, activeStart, this.isImeMode);
+          updateTypingCaret(
+            document.getElementById('st-viewport'),
+            disp,
+            document.getElementById('st-caret'),
+            this.typed.length,
+            isTypingActive
+          );
         },
 
         getActiveElapsedMs() {
@@ -6054,7 +7354,7 @@
               this.typed = this.typed.slice(0, -1);
               this.finalizedWordEnd = Math.min(this.finalizedWordEnd, this.typed.length);
               AudioEngine.playKeyClick();
-              this.refreshSpans(Math.max(0, this.typed.length - 1), oldLen);
+              this.refreshSpans(Math.max(0, this.typed.length - 1), oldLen, true);
               this.updateLiveStats();
             }
             return;
@@ -6087,7 +7387,7 @@
             AudioEngine.playError();
           }
           this.typed += ch;
-          this.refreshSpans(Math.max(0, idx - 1), idx + 1);
+          this.refreshSpans(Math.max(0, idx - 1), idx + 1, true);
           this.updateLiveStats();
 
           if (this.typed.length >= this.text.length && (this.testKind === 'words' || this.mode === 'custom')) {
@@ -6120,7 +7420,7 @@
 
             const prevLen = this.typed.length;
             this.typed = nextTyped;
-            this.refreshSpans(Math.min(wordStart, prevLen), Math.max(prevLen, nextTyped.length) + 1);
+            this.refreshSpans(Math.min(wordStart, prevLen), Math.max(prevLen, nextTyped.length) + 1, true);
             this.updateLiveStats();
 
             if (this.typed.length >= this.text.length && (this.testKind === 'words' || this.mode === 'custom')) {
@@ -6190,7 +7490,7 @@
           if (this.typed.length < this.finalizedWordEnd) {
             this.finalizedWordEnd = getWordStartIndex(this.text, this.typed.length);
           }
-          this.refreshSpans(Math.min(activeStart, prevLen), Math.max(prevLen, clamped.length) + 1);
+          this.refreshSpans(Math.min(activeStart, prevLen), Math.max(prevLen, clamped.length) + 1, true);
           this.updateLiveStats();
 
           if (!this.isComposing && this.typed.length >= this.text.length && (this.testKind === 'words' || this.mode === 'custom')) {
@@ -6354,15 +7654,22 @@
           const plotW = w - pad.left - pad.right;
           const plotH = h - pad.top - pad.bottom;
 
+          const cs = getComputedStyle(document.documentElement);
+          const axisColor = cs.getPropertyValue('--text-secondary').trim() || '#94a3b8';
+          const accentColor = cs.getPropertyValue('--accent').trim() || '#38bdf8';
+          const dangerColor = cs.getPropertyValue('--danger').trim() || '#f43f5e';
+          const gridColor = cs.getPropertyValue('--border-strong').trim() || 'rgba(100, 116, 139, 0.25)';
+
           const data = this.wpmSeries;
           const peakSeriesVal = Math.max(...data.map((d) => Math.max(d.wpm, d.rawWpm || 0)), 20);
           const maxWpm = Math.max(40, Math.ceil((peakSeriesVal + 12) / 10) * 10);
           const avgWpm = finalAvgWpm ?? Math.round(data.reduce((s, d) => s + d.wpm, 0) / data.length);
 
-          ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
+          ctx.strokeStyle = gridColor;
+          ctx.globalAlpha = 0.45;
           ctx.lineWidth = 1;
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '11px ui-monospace, monospace';
+          ctx.fillStyle = axisColor;
+          ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
 
@@ -6374,8 +7681,12 @@
             ctx.moveTo(pad.left, y);
             ctx.lineTo(pad.left + plotW, y);
             ctx.stroke();
+            ctx.save();
+            ctx.globalAlpha = 1;
             ctx.fillText(val, pad.left - 8, y);
+            ctx.restore();
           }
+          ctx.globalAlpha = 1;
 
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
@@ -6438,7 +7749,7 @@
             ctx.quadraticCurveTo(pts[i - 1].x, pts[i - 1].y, xc, yc);
           }
           ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-          ctx.strokeStyle = '#38bdf8';
+          ctx.strokeStyle = accentColor;
           ctx.lineWidth = 2.6;
           ctx.stroke();
 
@@ -6446,7 +7757,7 @@
             if (p.err > 0) {
               ctx.beginPath();
               ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-              ctx.fillStyle = '#f43f5e';
+              ctx.fillStyle = dangerColor;
               ctx.fill();
               ctx.strokeStyle = '#ffffff';
               ctx.lineWidth = 1.2;
@@ -6459,7 +7770,7 @@
             const hp = pts[this.chartHoverIdx];
             ctx.save();
             ctx.setLineDash([3, 3]);
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.strokeStyle = accentColor;
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.moveTo(hp.x, pad.top);
@@ -6469,7 +7780,7 @@
 
             ctx.beginPath();
             ctx.arc(hp.x, hp.y, 5.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#38bdf8';
+            ctx.fillStyle = accentColor;
             ctx.fill();
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 2;
@@ -6756,10 +8067,16 @@
           ctx.scale(dpr, dpr);
           ctx.clearRect(0, 0, w, h);
 
+          const cs = getComputedStyle(document.documentElement);
+          const axisColor = cs.getPropertyValue('--text-secondary').trim() || '#94a3b8';
+          const accentColor = cs.getPropertyValue('--accent').trim() || '#38bdf8';
+          const successColor = cs.getPropertyValue('--success').trim() || '#22c55e';
+          const gridColor = cs.getPropertyValue('--border-strong').trim() || 'rgba(100, 116, 139, 0.25)';
+
           const list = Store.data.analytics.trendHistory || [];
           if (!list.length) {
-            ctx.fillStyle = '#64748b';
-            ctx.font = '13px system-ui, sans-serif';
+            ctx.fillStyle = axisColor;
+            ctx.font = '13px "Plus Jakarta Sans", system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('Hoàn thành bài tập hoặc Test Tốc Độ để xem biểu đồ xu hướng!', w / 2, h / 2);
@@ -6771,10 +8088,11 @@
           const plotH = h - pad.top - pad.bottom;
           const maxWpm = Math.max(50, Math.ceil((Math.max(...list.map((d) => d.wpm), 30) + 10) / 10) * 10);
 
-          ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
+          ctx.strokeStyle = gridColor;
+          ctx.globalAlpha = 0.45;
           ctx.lineWidth = 1;
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '10.5px ui-monospace, monospace';
+          ctx.fillStyle = axisColor;
+          ctx.font = '10.5px "JetBrains Mono", ui-monospace, monospace';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
           for (let i = 0; i <= 4; i++) {
@@ -6784,8 +8102,12 @@
             ctx.moveTo(pad.left, y);
             ctx.lineTo(pad.left + plotW, y);
             ctx.stroke();
+            ctx.save();
+            ctx.globalAlpha = 1;
             ctx.fillText(val, pad.left - 6, y);
+            ctx.restore();
           }
+          ctx.globalAlpha = 1;
 
           const n = list.length;
           const xAt = (i) => pad.left + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
@@ -6793,7 +8115,7 @@
           // Accuracy dashed line (0..100%)
           ctx.save();
           ctx.setLineDash([4, 4]);
-          ctx.strokeStyle = '#22c55e';
+          ctx.strokeStyle = successColor;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           list.forEach((d, i) => {
@@ -6806,7 +8128,7 @@
           ctx.restore();
 
           // WPM line
-          ctx.strokeStyle = '#38bdf8';
+          ctx.strokeStyle = accentColor;
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           list.forEach((d, i) => {
@@ -6822,11 +8144,11 @@
             const y = pad.top + plotH - (d.wpm / maxWpm) * plotH;
             ctx.beginPath();
             ctx.arc(x, y, 3.3, 0, Math.PI * 2);
-            ctx.fillStyle = '#38bdf8';
+            ctx.fillStyle = accentColor;
             ctx.fill();
           });
 
-          ctx.fillStyle = '#94a3b8';
+          ctx.fillStyle = axisColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
           const step = Math.max(1, Math.ceil(n / 6));
@@ -6847,21 +8169,21 @@
           const isLight = theme === 'light';
           if (isLight) document.documentElement.setAttribute('data-theme', 'light');
           else document.documentElement.removeAttribute('data-theme');
-          document.getElementById('btn-hdr-theme').textContent = isLight ? '☀️' : '🌙';
+          document.getElementById('btn-hdr-theme').innerHTML = isLight ? ICONS.sun : ICONS.moon;
         },
 
         toggleSound() {
           Store.data.settings.sound = !Store.data.settings.sound;
           AudioEngine.enabled = Store.data.settings.sound;
           Store.save();
-          document.getElementById('btn-hdr-sound').textContent = Store.data.settings.sound ? '🔊' : '🔇';
+          document.getElementById('btn-hdr-sound').innerHTML = Store.data.settings.sound ? ICONS.soundOn : ICONS.soundOff;
           ArenaController.syncSettingButtons();
         },
 
         init() {
           Store.load();
           this.applyTheme(Store.data.settings.theme);
-          document.getElementById('btn-hdr-sound').textContent = Store.data.settings.sound ? '🔊' : '🔇';
+          document.getElementById('btn-hdr-sound').innerHTML = Store.data.settings.sound ? ICONS.soundOn : ICONS.soundOff;
 
           RoadmapController.render();
           FingerMapController.init();
@@ -6916,6 +8238,19 @@
           document.getElementById('confirm-modal').addEventListener('click', (e) => {
             if (e.target.id === 'confirm-modal') document.getElementById('btn-confirm-cancel').click();
           });
+
+          const preventTypingNavScroll = (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key !== ' ' && e.code !== 'Space' && e.keyCode !== 32 && e.key !== 'Tab') return;
+            if (this.activeTab !== 'arena' && this.activeTab !== 'speedtest' && this.activeTab !== 'simulator') return;
+            if (document.getElementById('confirm-modal')?.classList.contains('open')) return;
+            if (document.getElementById('lesson-result-modal')?.classList.contains('open')) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            e.preventDefault();
+          };
+          window.addEventListener('keydown', preventTypingNavScroll, { capture: true });
+          window.addEventListener('keypress', preventTypingNavScroll, { capture: true });
 
           window.addEventListener('keydown', (e) => {
             if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
@@ -7016,15 +8351,12 @@
             p.classList.toggle('active', p.id === `tab-${tabId}`);
           });
 
-          if (tabId === 'arena') {
-            setTimeout(() => ArenaController.focusTypingTarget(), 40);
+          if (tabId === 'simulator') {
+            SimulatorController.onTabActivated();
+          } else if (tabId === 'arena') {
+            ArenaController.onTabActivated();
           } else if (tabId === 'speedtest') {
-            setTimeout(() => {
-              SpeedTestController.focusTypingTarget();
-              if (SpeedTestController.finished && SpeedTestController.wpmSeries.length) {
-                SpeedTestController.drawChart(SpeedTestController.lastFinalWpm);
-              }
-            }, 40);
+            SpeedTestController.onTabActivated();
           } else if (tabId === 'analytics') {
             AnalyticsController.render();
             requestAnimationFrame(() => AnalyticsController.drawTrendChart());
