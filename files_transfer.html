@@ -2,13 +2,15 @@
 <html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Files Transfer</title>
 
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Preconnect tới Google Fonts, CDN & PeerJS Signaling Server để giảm độ trễ khởi tạo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://0.peerjs.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,8 +25,9 @@
           },
           colors: {
             night: {
-              950: '#0b1120',
-              900: '#111827',
+              950: '#070b14',
+              900: '#0f172a',
+              850: '#131c31',
               800: '#1e293b',
               700: '#334155',
             }
@@ -34,34 +37,45 @@
     };
   </script>
 
-  <!-- Các thư viện qrcode-generator@1.4.4, PeerJS và jsQR sẽ được nạp động có cơ chế CDN Fallback trong phần script -->
-
+  <!-- Các thư viện qrcode-generator@1.4.4, PeerJS@1.5.4 và jsQR@1.4.0 sẽ được nạp động với cơ chế CDN Fallback -->
   <style>
+    /* Nền lưới ánh sáng tinh tế ở đầu trang */
+    .ambient-backdrop {
+      background-image:
+        radial-gradient(ellipse 80% 42% at 15% -10%, rgba(6, 182, 212, 0.14), transparent 70%),
+        radial-gradient(ellipse 70% 40% at 88% -8%, rgba(99, 102, 241, 0.14), transparent 70%);
+    }
+    html.dark .ambient-backdrop {
+      background-image:
+        radial-gradient(ellipse 80% 42% at 15% -10%, rgba(6, 182, 212, 0.16), transparent 70%),
+        radial-gradient(ellipse 70% 40% at 88% -8%, rgba(99, 102, 241, 0.18), transparent 70%);
+    }
+
     /* Hiệu ứng sóng radar khi đang chờ ghép nối */
     @keyframes radarPing {
-      0% { transform: scale(0.95); opacity: 0.75; }
-      70% { transform: scale(1.65); opacity: 0; }
-      100% { transform: scale(1.65); opacity: 0; }
+      0% { transform: scale(0.9); opacity: 0.8; }
+      75% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
     }
     .radar-ring {
-      animation: radarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      animation: radarPing 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
     }
     .radar-ring-delay {
-      animation: radarPing 2.2s cubic-bezier(0, 0, 0.2, 1) 1.1s infinite;
+      animation: radarPing 2.1s cubic-bezier(0, 0, 0.2, 1) 1.05s infinite;
     }
 
     /* Hiệu ứng ánh sáng lướt (shimmer) trên thanh tiến trình */
     @keyframes shimmerSlide {
       0% { transform: translateX(-100%); }
-      100% { transform: translateX(200%); }
+      100% { transform: translateX(220%); }
     }
     .progress-shimmer::after {
       content: '';
       position: absolute;
       inset: 0;
-      width: 50%;
+      width: 45%;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-      animation: shimmerSlide 1.5s infinite linear;
+      animation: shimmerSlide 1.4s infinite linear;
     }
 
     /* Đường quét laser trong khung camera quét QR */
@@ -73,6 +87,23 @@
       animation: scanLine 2.2s ease-in-out infinite;
     }
 
+    /* Hiệu ứng mở modal & toast mượt mà */
+    @keyframes modalScaleIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalScaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-animate {
+      animation: toastSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     /* Tùy chỉnh thanh cuộn tinh tế */
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
@@ -82,7 +113,7 @@
       background: transparent;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background-color: rgba(148, 163, 184, 0.28);
+      background-color: rgba(148, 163, 184, 0.26);
       border-radius: 9999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb:hover {
@@ -101,11 +132,11 @@
   </style>
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-night-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-night-950 dark:text-slate-100 ambient-backdrop font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-900 dark:selection:text-cyan-200 flex flex-col">
 
   <!-- ==================== OVERLAY KÉO THẢ FILE TOÀN TRANG ==================== -->
   <div id="globalDropOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 dark:bg-night-950/85 backdrop-blur-md p-6 transition-opacity">
-    <div class="w-full max-w-xl rounded-3xl border-2 border-dashed border-cyan-400 bg-slate-900/90 p-10 text-center shadow-2xl shadow-cyan-500/20">
+    <div class="modal-animate w-full max-w-xl rounded-3xl border-2 border-dashed border-cyan-400 bg-slate-900/95 p-10 text-center shadow-2xl shadow-cyan-500/20">
       <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/30">
         <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -118,10 +149,10 @@
 
   <!-- ==================== MODAL QUÉT MÃ QR BẰNG CAMERA ==================== -->
   <div id="qrScannerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-night-900 shadow-2xl">
+    <div class="modal-animate w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-night-900 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-5 py-4">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-500">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -172,7 +203,7 @@
 
   <!-- ==================== MODAL XEM TRƯỚC ẢNH PHÓNG TO ==================== -->
   <div id="imageLightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-    <div class="relative max-h-[90vh] max-w-4xl flex flex-col items-center">
+    <div class="modal-animate relative max-h-[90vh] max-w-4xl flex flex-col items-center">
       <button id="closeLightboxBtn" type="button" class="absolute -top-12 right-0 rounded-xl bg-white/10 px-3 py-1.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">Đóng (Esc)</button>
       <img id="lightboxImg" src="" alt="Xem trước ảnh" class="max-h-[82vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10" />
       <p id="lightboxCaption" class="mt-3 text-xs font-mono text-slate-300 truncate max-w-md"></p>
@@ -180,8 +211,8 @@
   </div>
 
   <!-- ==================== MODAL PHÓNG TO MÃ QR TRÊN NỀN TRẮNG ==================== -->
-  <div id="qrZoomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-white/95 backdrop-blur-md p-4">
-    <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 text-center text-slate-900 shadow-2xl">
+  <div id="qrZoomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 dark:bg-black/80 backdrop-blur-md p-4">
+    <div class="modal-animate w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 text-center text-slate-900 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div class="text-left">
           <h3 class="text-base font-extrabold text-slate-900">Quét mã QR kết nối P2P</h3>
@@ -214,10 +245,10 @@
 
   <!-- ==================== MODAL ĐỔI TÊN THIẾT BỊ ==================== -->
   <div id="renameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-900 p-6 shadow-2xl">
+    <div class="modal-animate w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-900 p-6 shadow-2xl">
       <h3 class="text-lg font-bold">Đổi tên thiết bị</h3>
       <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Tên này sẽ hiển thị trên màn hình thiết bị đang kết nối với bạn.</p>
-      <input id="deviceNameInput" type="text" maxlength="36" placeholder="VD: Laptop của Minh" class="mt-4 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-800 px-3.5 py-2.5 text-sm font-medium focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25" />
+      <input id="deviceNameInput" type="text" maxlength="36" placeholder="VD: Laptop của Minh" class="mt-4 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 text-sm font-medium focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25" />
       <div class="mt-5 flex justify-end gap-2">
         <button id="cancelRenameBtn" type="button" class="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Hủy</button>
         <button id="saveRenameBtn" type="button" class="rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-cyan-500/20 hover:opacity-95 transition-opacity">Lưu tên</button>
@@ -229,32 +260,32 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm sm:w-full"></div>
 
   <!-- ==================== THANH ĐIỀU HƯỚNG TRÊN CÙNG ==================== -->
-  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-night-950/80 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <!-- Logo & Tên ứng dụng -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/25">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Files Transfer</h1>
-            <span class="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-              <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              Mã hóa đầu cuối DTLS • 100% P2P Trực Tiếp
-            </span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Gửi file dung lượng lớn & văn bản ngang hàng không qua server</p>
-        </div>
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-night-950/90 backdrop-blur-xl">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 sm:gap-x-3 gap-y-1">
+      <!-- Logo -->
+      <div class="col-start-1 row-start-1 sm:row-span-2 relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-br from-cyan-500 via-sky-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/25 ring-1 ring-white/20">
+        <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+        </svg>
       </div>
 
+      <!-- Tên ứng dụng & Huy hiệu bảo mật -->
+      <div class="col-start-2 row-start-1 flex items-center gap-2 min-w-0">
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap">Files Transfer</h1>
+        <span class="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+          <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Mã hóa đầu cuối DTLS • 100% P2P Trực Tiếp
+        </span>
+      </div>
+
+      <!-- Mô tả -->
+      <p class="col-span-3 sm:col-span-1 sm:col-start-2 row-start-2 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug sm:truncate">Gửi file dung lượng lớn & văn bản ngang hàng không qua server</p>
+
       <!-- Các nút tiện ích: Tên thiết bị, Âm thanh, Sáng/Tối -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="editDeviceBtn" type="button" title="Bấm để đổi tên thiết bị của bạn" class="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-night-900 px-2.5 py-1.5 text-xs font-medium hover:border-cyan-500/50 transition-colors max-w-[145px] sm:max-w-[200px]">
+      <div class="col-start-3 row-start-1 sm:row-span-2 flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="editDeviceBtn" type="button" title="Bấm để đổi tên thiết bị của bạn" class="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 px-2 sm:px-2.5 py-1.5 text-xs font-medium hover:border-cyan-500/50 transition-colors max-w-[92px] sm:max-w-[205px]">
           <span class="h-2 w-2 rounded-full bg-cyan-500 shrink-0"></span>
           <span id="myDeviceNameLabel" class="truncate">Thiết bị của bạn</span>
           <svg class="h-3.5 w-3.5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -262,19 +293,17 @@
           </svg>
         </button>
 
-        <button id="soundToggleBtn" type="button" title="Bật / Tắt âm thanh thông báo" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-night-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-colors" aria-label="Âm thanh">
-          <!-- Icon bật tiếng -->
+        <button id="soundToggleBtn" type="button" title="Bật / Tắt âm thanh thông báo" class="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-colors" aria-label="Âm thanh">
           <svg id="soundOnIcon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
           </svg>
-          <!-- Icon tắt tiếng -->
           <svg id="soundOffIcon" class="hidden h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
           </svg>
         </button>
 
-        <button id="themeToggleBtn" type="button" title="Chuyển chế độ Sáng / Tối" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-night-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-colors" aria-label="Đổi giao diện Sáng / Tối">
+        <button id="themeToggleBtn" type="button" title="Chuyển chế độ Sáng / Tối" class="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-colors" aria-label="Đổi giao diện Sáng / Tối">
           <svg id="sunIcon" class="h-4 w-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
@@ -287,34 +316,49 @@
   </header>
 
   <!-- ==================== THANH TRẠNG THÁI KẾT NỐI & CHỈ SỐ PHIÊN ==================== -->
-  <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-    <div id="statusBar" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-night-900/90 px-4 py-3 shadow-sm">
+  <div class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6">
+    <div id="statusBar" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-night-900 px-4 py-3 shadow-sm transition-[border-color,box-shadow] duration-200">
       <!-- Trạng thái trực quan + Radar -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="relative flex h-9 w-9 shrink-0 items-center justify-center">
+      <div class="flex items-center gap-3 min-w-0 w-full sm:w-auto sm:flex-1">
+        <div class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-night-850">
           <span id="radarRing1" class="radar-ring absolute inset-0 rounded-full border-2 border-cyan-500/60"></span>
           <span id="radarRing2" class="radar-ring-delay absolute inset-0 rounded-full border-2 border-indigo-500/50"></span>
           <span id="statusDot" class="relative h-3.5 w-3.5 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.7)] transition-colors"></span>
         </div>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="statusTitle" class="text-sm font-bold truncate">Đang khởi tạo kết nối WebRTC...</span>
-            <span id="connectionModeTag" class="hidden rounded-md bg-cyan-500/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-cyan-600 dark:text-cyan-400"></span>
+            <span id="statusTitle" class="text-sm font-bold leading-snug sm:truncate">Đang khởi tạo kết nối WebRTC...</span>
+            <span id="connectionModeTag" class="hidden rounded-md bg-cyan-500/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-cyan-700 dark:text-cyan-400"></span>
           </div>
-          <p id="statusSub" class="text-xs text-slate-500 dark:text-slate-400 truncate">Chưa ghép nối với thiết bị nào</p>
+          <p id="statusSub" class="text-xs text-slate-500 dark:text-slate-400 leading-snug sm:truncate">Chưa ghép nối với thiết bị nào</p>
         </div>
       </div>
 
-      <!-- Chỉ số Ping, Tổng dung lượng & Ngắt kết nối -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <div class="flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-night-800/90 px-3 py-1.5 text-xs">
+      <!-- Chỉ số Ping, Tổng dung lượng & Hành động theo ngữ cảnh -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-night-950/70 px-3 py-1.5 text-xs">
           <span class="text-slate-500 dark:text-slate-400">Ping:</span>
           <span id="pingValue" class="font-mono font-bold text-slate-700 dark:text-slate-200">-- ms</span>
         </div>
-        <div class="flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-night-800/90 px-3 py-1.5 text-xs">
+        <div class="flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-night-950/70 px-3 py-1.5 text-xs">
           <span class="text-slate-500 dark:text-slate-400">Đã truyền:</span>
           <span id="sessionTotalValue" class="font-mono font-bold text-cyan-600 dark:text-cyan-400">0 B</span>
         </div>
+
+        <button id="cancelConnectBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Hủy kết nối
+        </button>
+
+        <button id="retrySignalingBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-colors">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Kết nối lại
+        </button>
+
         <button id="disconnectBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors">
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -325,7 +369,7 @@
     </div>
 
     <!-- Huy hiệu bảo mật trên Mobile -->
-    <div class="mt-2.5 flex sm:hidden items-center justify-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+    <div class="mt-2.5 flex sm:hidden items-center justify-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
       <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
       </svg>
@@ -334,9 +378,9 @@
   </div>
 
   <!-- ==================== NỘI DUNG CHÍNH: BỐ CỤC 2 CỘT DESKTOP / 1 CỘT MOBILE ==================== -->
-  <main class="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-12 items-start">
+  <main class="mx-auto w-full flex-1 grid max-w-7xl grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-12 items-start">
 
-    <!-- ==================== CỘT TRÁI: KẾT NỐI & GHÉP ĐÔI THIẾT BỊ (4/12) ==================== -->
+    <!-- ==================== CỘT TRÁI: KẾT NỐI & GHÉP ĐÔI THIẾT BỊ ==================== -->
     <section class="lg:col-span-5 xl:col-span-4 space-y-4">
       <div class="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-night-900 p-4 sm:p-5 shadow-sm">
         <!-- Tab chọn chế độ kết nối -->
@@ -350,12 +394,18 @@
         </div>
 
         <!-- ===== PANEL 1: CHẾ ĐỘ NHANH (PEERJS) ===== -->
-        <div id="fastModePanel" class="mt-5 space-y-5">
+        <div id="fastModePanel" class="mt-4 space-y-4">
           <!-- Khối Mã Phòng & QR của bạn -->
-          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-night-950/60 p-4">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mã phòng của bạn</span>
-              <button id="regenRoomBtn" type="button" class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 transition-colors">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-night-950/65 p-4">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">Mã phòng của bạn</span>
+                <span id="roomReadyBadge" class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                  <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                  <span>Đang đăng ký...</span>
+                </span>
+              </div>
+              <button id="regenRoomBtn" type="button" class="shrink-0 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 transition-colors whitespace-nowrap">
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
@@ -363,15 +413,15 @@
               </button>
             </div>
 
-            <!-- Mã 6 ký tự nổi bật -->
-            <div class="mt-2 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-night-900 py-3 px-4">
+            <!-- Mã 6 ký tự nổi bật (bấm để copy nhanh) -->
+            <button id="roomCodeBoxBtn" type="button" title="Bấm để sao chép mã phòng" class="group mt-2.5 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-night-900 py-3 px-4 hover:border-cyan-500/50 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/25">
               <span id="myRoomCode" class="font-mono text-3xl sm:text-4xl font-extrabold tracking-[0.22em] text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-indigo-500 select-all">------</span>
-            </div>
+            </button>
 
             <!-- Khung mã QR nền trắng tuyệt đối (bấm để phóng to) -->
-            <div class="mt-4 flex flex-col items-center">
+            <div class="mt-3.5 flex flex-col items-center">
               <button id="qrZoomTriggerBtn" type="button" title="Bấm để phóng to mã QR" class="group relative rounded-2xl bg-white p-3 shadow-md ring-1 ring-slate-200 hover:ring-2 hover:ring-cyan-500 transition-all focus:outline-none">
-                <div id="qrContainer" class="min-h-[196px] min-w-[196px] flex flex-col items-center justify-center bg-white">
+                <div id="qrContainer" class="min-h-[192px] min-w-[192px] flex flex-col items-center justify-center bg-white">
                   <div class="flex flex-col items-center gap-2 text-slate-500 py-6 px-4">
                     <span class="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-cyan-600"></span>
                     <span class="text-xs font-medium">Đang tải thư viện QR...</span>
@@ -399,13 +449,13 @@
               <p class="mt-2 max-w-full px-2 text-center text-[11px] text-slate-500 dark:text-slate-400 break-all">
                 Đang mã hóa: <span id="qrEncodedValue" class="font-mono font-semibold text-slate-700 dark:text-slate-200">------</span>
               </p>
-              <p id="qrModeHint" class="mt-1 text-center text-[11px] text-slate-500 dark:text-slate-400">
+              <p id="qrModeHint" class="mt-1 text-center text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                 Quét mã QR bằng điện thoại để kết nối trực tiếp
               </p>
             </div>
 
             <!-- Nút sao chép mã & link mời -->
-            <div class="mt-4 grid grid-cols-2 gap-2">
+            <div class="mt-3.5 grid grid-cols-2 gap-2">
               <button id="copyRoomCodeBtn" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 px-3 py-2.5 text-xs font-semibold hover:border-cyan-500/60 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -431,9 +481,9 @@
           <div class="space-y-2.5">
             <label for="remoteCodeInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Nhập mã phòng 6 ký tự (hoặc dán link mời)</label>
             <div class="flex gap-2">
-              <input id="remoteCodeInput" type="text" autocomplete="off" spellcheck="false" placeholder="VD: K7M4P9" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 font-mono text-sm font-bold uppercase tracking-widest placeholder:font-sans placeholder:tracking-normal placeholder:font-normal focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25" />
-              <button id="connectFastBtn" type="button" class="shrink-0 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-cyan-500/25 hover:opacity-95 active:scale-[0.98] transition-all">
-                Kết nối
+              <input id="remoteCodeInput" type="text" autocomplete="off" spellcheck="false" placeholder="VD: K7M4P9" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 font-mono text-sm font-bold uppercase tracking-widest placeholder:font-sans placeholder:tracking-normal placeholder:font-normal focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 transition-[border-color,box-shadow]" />
+              <button id="connectFastBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-cyan-500/25 hover:opacity-95 active:scale-[0.98] disabled:opacity-60 transition-all">
+                <span>Kết nối</span>
               </button>
             </div>
             <button id="openQrScannerBtn" type="button" class="flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-4 py-2.5 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-colors">
@@ -446,26 +496,36 @@
         </div>
 
         <!-- ===== PANEL 2: CHẾ ĐỘ THỦ CÔNG (100% KHÔNG SIGNALING SERVER) ===== -->
-        <div id="manualModePanel" class="hidden mt-5 space-y-4">
+        <div id="manualModePanel" class="hidden mt-4 space-y-4">
           <div class="rounded-2xl border border-indigo-500/25 bg-indigo-500/10 p-3.5 text-xs text-indigo-800 dark:text-indigo-200 leading-relaxed">
             <strong class="font-bold">WebRTC Thuần (Không Signaling Server):</strong> Kết nối trực tiếp qua mạng LAN / Offline bằng cách trao đổi thủ công mã bắt tay SDP (Offer & Answer).
           </div>
 
-          <!-- Chọn vai trò Máy A (Tạo Offer) / Máy B (Nhận Offer) -->
-          <div class="grid grid-cols-2 gap-2">
-            <button id="manualRoleOfferBtn" type="button" class="rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 transition-colors">
-              Máy A: Tạo Offer
-            </button>
-            <button id="manualRoleAnswerBtn" type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 transition-colors">
-              Máy B: Nhận Offer
+          <!-- Chọn vai trò Máy A / Máy B + Làm mới -->
+          <div class="flex items-center gap-2">
+            <div class="grid flex-1 grid-cols-2 gap-1.5">
+              <button id="manualRoleOfferBtn" type="button" class="rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 transition-colors">
+                Máy A: Tạo Offer
+              </button>
+              <button id="manualRoleAnswerBtn" type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 transition-colors">
+                Máy B: Nhận Offer
+              </button>
+            </div>
+            <button id="resetManualBtn" type="button" title="Làm mới dữ liệu bắt tay thủ công" class="shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-slate-500 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors" aria-label="Làm mới thủ công">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
             </button>
           </div>
 
           <!-- Luồng Máy A: Tạo Offer & Dán Answer -->
           <div id="manualOfferFlow" class="space-y-3.5">
             <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold">Bước 1: Tạo & gửi mã Offer cho Máy B</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold">
+                  <span class="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-500/15 text-[11px] font-extrabold text-cyan-600 dark:text-cyan-400">1</span>
+                  Tạo & gửi mã Offer cho Máy B
+                </span>
                 <button id="createManualOfferBtn" type="button" class="rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition-opacity">
                   Tạo mã Offer
                 </button>
@@ -477,7 +537,10 @@
             </div>
 
             <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <span class="block text-xs font-bold">Bước 2: Dán mã Answer từ Máy B</span>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold">
+                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">2</span>
+                Dán mã Answer từ Máy B
+              </span>
               <textarea id="manualAnswerIn" rows="3" placeholder="Dán mã Answer nhận được từ Máy B vào đây..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-[11px] focus:border-cyan-500 focus:outline-none resize-none"></textarea>
               <button id="applyManualAnswerBtn" type="button" class="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors">
                 Hoàn tất kết nối P2P
@@ -488,7 +551,10 @@
           <!-- Luồng Máy B: Dán Offer & Tạo Answer -->
           <div id="manualAnswerFlow" class="hidden space-y-3.5">
             <div class="space-y-2">
-              <span class="block text-xs font-bold">Bước 1: Dán mã Offer từ Máy A</span>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold">
+                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-500/15 text-[11px] font-extrabold text-cyan-600 dark:text-cyan-400">1</span>
+                Dán mã Offer từ Máy A
+              </span>
               <textarea id="manualOfferIn" rows="3" placeholder="Dán mã Offer từ Máy A vào đây..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-[11px] focus:border-cyan-500 focus:outline-none resize-none"></textarea>
               <button id="createManualAnswerBtn" type="button" class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 py-2.5 text-xs font-bold text-white hover:opacity-95 transition-opacity">
                 Xử lý & Tạo mã Answer
@@ -496,7 +562,10 @@
             </div>
 
             <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <span class="block text-xs font-bold">Bước 2: Gửi mã Answer lại cho Máy A</span>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold">
+                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">2</span>
+                Gửi mã Answer lại cho Máy A
+              </span>
               <textarea id="manualAnswerOut" readonly rows="3" placeholder="Mã Answer sẽ xuất hiện tại đây..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-300 focus:outline-none resize-none"></textarea>
               <button id="copyManualAnswerBtn" type="button" disabled class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 py-2 text-xs font-semibold disabled:opacity-40 hover:border-cyan-500/60 transition-colors">
                 Sao chép mã Answer
@@ -507,7 +576,7 @@
       </div>
 
       <!-- Thẻ thông tin kỹ thuật & mẹo dùng nhanh -->
-      <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-night-900/60 p-4 text-xs text-slate-600 dark:text-slate-400 space-y-2">
+      <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-night-900/65 p-4 text-xs text-slate-600 dark:text-slate-400 space-y-2">
         <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200">
           <svg class="h-4 w-4 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -522,7 +591,7 @@
       </div>
     </section>
 
-    <!-- ==================== CỘT PHẢI: GỬI FILE & BẮN VĂN BẢN (8/12) ==================== -->
+    <!-- ==================== CỘT PHẢI: GỬI FILE & BẮN VĂN BẢN ==================== -->
     <section class="lg:col-span-7 xl:col-span-8 space-y-5">
 
       <!-- ===== KHU VỰC 1: KÉO THẢ & HÀNG ĐỢI TRUYỀN FILE ===== -->
@@ -552,7 +621,7 @@
         </div>
 
         <!-- Vùng Dropzone chọn / kéo thả nhiều file -->
-        <div id="fileDropzone" role="button" tabindex="0" class="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-night-950/50 px-6 py-8 text-center transition-all hover:border-cyan-500 hover:bg-cyan-500/[0.04] cursor-pointer">
+        <div id="fileDropzone" role="button" tabindex="0" class="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-night-950/55 px-6 py-8 text-center transition-[border-color,opacity] hover:border-cyan-500 hover:bg-cyan-500/[0.04] cursor-pointer">
           <input id="fileInput" type="file" multiple class="hidden" />
           <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500/15 to-indigo-500/15 text-cyan-600 dark:text-cyan-400 group-hover:scale-105 transition-transform">
             <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -575,8 +644,7 @@
           </div>
 
           <div id="fileTransferList" class="space-y-2.5 max-h-[340px] overflow-y-auto custom-scroll pr-1">
-            <!-- Trạng thái trống -->
-            <div id="emptyFileState" class="rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/50 dark:bg-night-950/30 py-7 text-center text-xs text-slate-400">
+            <div id="emptyFileState" class="rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/50 dark:bg-night-950/35 py-7 text-center text-xs text-slate-400">
               Chưa có file nào được gửi hoặc nhận trong phiên này.
             </div>
           </div>
@@ -603,7 +671,7 @@
         </div>
 
         <!-- Dòng thời gian (Feed) tin nhắn -->
-        <div id="textFeed" class="custom-scroll flex-1 min-h-[180px] max-h-[340px] overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-night-950/50 p-3.5 space-y-3">
+        <div id="textFeed" class="custom-scroll flex-1 min-h-[180px] max-h-[340px] overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-night-950/55 p-3.5 space-y-3">
           <div id="emptyTextState" class="flex h-36 flex-col items-center justify-center text-center text-xs text-slate-400">
             <svg class="mb-2 h-8 w-8 text-slate-300 dark:text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -623,7 +691,7 @@
               </svg>
             </button>
           </div>
-          <button id="sendTextBtn" type="button" class="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.98] transition-all sm:h-[62px]">
+          <button id="sendTextBtn" type="button" class="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.98] disabled:opacity-60 transition-all sm:h-[62px]">
             <span>Gửi ngay</span>
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -635,7 +703,7 @@
   </main>
 
   <!-- ==================== CHÂN TRANG ==================== -->
-  <footer class="mx-auto max-w-7xl px-4 pb-8 pt-2 sm:px-6 text-center text-xs text-slate-500 dark:text-slate-500">
+  <footer class="mx-auto w-full max-w-7xl px-4 pb-8 pt-2 sm:px-6 text-center text-xs text-slate-500 dark:text-slate-500">
     Files Transfer • Truyền dữ liệu trực tiếp trình duyệt-tới-trình duyệt qua WebRTC DataChannel (DTLS/SCTP). Không lưu trữ file trên bất kỳ máy chủ nào.
   </footer>
 
@@ -653,12 +721,16 @@
       const HIGH_WATER_MARK = 1 * 1024 * 1024; // 1MB ngưỡng backpressure
       const LOW_WATER_MARK = 256 * 1024; // 256KB ngưỡng xả bộ đệm
       const MAX_SHORT_QR_URL_LEN = 110;
+      const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'avif', 'svg']);
+      const HANDSHAKE_TIMEOUTS_MS = [9000, 12000, 15000];
+      const PEER_OPEN_TIMEOUT_MS = 10000;
+      const PING_INTERVAL_MS = 3000;
+      const PING_STALE_MS = 18000;
+
       const ICE_SERVERS = [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'stun:stun.cloudflare.com:3478' },
-        { urls: 'stun:global.stun.twilio.com:3478' },
       ];
 
       // Danh sách CDN chính + Fallback cho từng thư viện
@@ -671,6 +743,7 @@
         peerjs: [
           'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
           'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',
         ],
         jsqr: [
           'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js',
@@ -691,28 +764,39 @@
         soundEnabled: true,
         autoDownload: true,
         sessionBytes: 0,
+        lastActivityAt: 0,
 
         // Đối tượng PeerJS (Chế độ Nhanh)
         peer: null,
         peerConn: null,
+        peerConnStartedAt: 0,
+        peerConnHasIceActivity: false,
         pendingAutoJoinCode: null,
         peerInitSeq: 0,
         unavailableIdRetries: 0,
+        signalingRetryCount: 0,
+        peerOpenTimer: null,
+        signalingRetryTimer: null,
         handshakeTimeout: null,
         iceDisconnectTimer: null,
+        fastRetryTimer: null,
+        connectFlow: null, // { targetCode, attempt, maxAttempts, isAutoJoin, token }
+        connectFlowSeq: 0,
 
         // Đối tượng WebRTC thuần (Chế độ Thủ công)
         manualPc: null,
         manualDc: null,
         manualDisconnectTimer: null,
+        manualHandshakeTimer: null,
 
         // Ping / Độ trễ
         pingInterval: null,
 
-        // Quản lý hàng đợi & truyền file
+        // Quản lý hàng đợi & truyền file + văn bản
         sendQueue: [],
         isSendingFile: false,
-        activeOutgoing: null, // { id, file, cancelled, ackResolver }
+        isSendingText: false,
+        activeOutgoing: null, // { id, file, cancelled, ackResolver, cancelWaiters }
         activeIncoming: null, // { id, record, chunks, receivedBytes, startTime, lastUiTime, lastBytes, cancelled }
         transfers: new Map(), // id -> transfer UI & metadata record
         incomingTextParts: new Map(), // id -> { total, parts[], received }
@@ -721,6 +805,7 @@
         qrScannerOpen: false,
         qrStream: null,
         qrRafId: null,
+        qrLastScanTs: 0,
 
         // Bộ đếm kéo thả toàn trang
         dragDepth: 0,
@@ -732,7 +817,6 @@
       const $ = (id) => document.getElementById(id);
 
       const els = {
-        // Header & Theme & Sound
         myDeviceNameLabel: $('myDeviceNameLabel'),
         editDeviceBtn: $('editDeviceBtn'),
         soundToggleBtn: $('soundToggleBtn'),
@@ -740,13 +824,12 @@
         soundOffIcon: $('soundOffIcon'),
         themeToggleBtn: $('themeToggleBtn'),
 
-        // Rename Modal
         renameModal: $('renameModal'),
         deviceNameInput: $('deviceNameInput'),
         cancelRenameBtn: $('cancelRenameBtn'),
         saveRenameBtn: $('saveRenameBtn'),
 
-        // Status Bar
+        statusBar: $('statusBar'),
         radarRing1: $('radarRing1'),
         radarRing2: $('radarRing2'),
         statusDot: $('statusDot'),
@@ -755,15 +838,17 @@
         connectionModeTag: $('connectionModeTag'),
         pingValue: $('pingValue'),
         sessionTotalValue: $('sessionTotalValue'),
+        cancelConnectBtn: $('cancelConnectBtn'),
+        retrySignalingBtn: $('retrySignalingBtn'),
         disconnectBtn: $('disconnectBtn'),
 
-        // Mode Tabs
         tabFastBtn: $('tabFastBtn'),
         tabManualBtn: $('tabManualBtn'),
         fastModePanel: $('fastModePanel'),
         manualModePanel: $('manualModePanel'),
 
-        // Fast Mode
+        roomReadyBadge: $('roomReadyBadge'),
+        roomCodeBoxBtn: $('roomCodeBoxBtn'),
         myRoomCode: $('myRoomCode'),
         regenRoomBtn: $('regenRoomBtn'),
         qrZoomTriggerBtn: $('qrZoomTriggerBtn'),
@@ -779,7 +864,6 @@
         connectFastBtn: $('connectFastBtn'),
         openQrScannerBtn: $('openQrScannerBtn'),
 
-        // QR Zoom Modal
         qrZoomModal: $('qrZoomModal'),
         qrZoomCanvas: $('qrZoomCanvas'),
         qrZoomRoomCode: $('qrZoomRoomCode'),
@@ -787,9 +871,9 @@
         closeQrZoomBtn: $('closeQrZoomBtn'),
         closeQrZoomFooterBtn: $('closeQrZoomFooterBtn'),
 
-        // Manual Mode
         manualRoleOfferBtn: $('manualRoleOfferBtn'),
         manualRoleAnswerBtn: $('manualRoleAnswerBtn'),
+        resetManualBtn: $('resetManualBtn'),
         manualOfferFlow: $('manualOfferFlow'),
         manualAnswerFlow: $('manualAnswerFlow'),
         createManualOfferBtn: $('createManualOfferBtn'),
@@ -802,7 +886,6 @@
         manualAnswerOut: $('manualAnswerOut'),
         copyManualAnswerBtn: $('copyManualAnswerBtn'),
 
-        // File Transfer
         globalDropOverlay: $('globalDropOverlay'),
         fileDropzone: $('fileDropzone'),
         fileInput: $('fileInput'),
@@ -813,7 +896,6 @@
         fileTransferList: $('fileTransferList'),
         emptyFileState: $('emptyFileState'),
 
-        // Text Drop
         textFeed: $('textFeed'),
         emptyTextState: $('emptyTextState'),
         clearTextFeedBtn: $('clearTextFeedBtn'),
@@ -821,7 +903,6 @@
         pasteTextBtn: $('pasteTextBtn'),
         sendTextBtn: $('sendTextBtn'),
 
-        // QR Scanner Modal
         qrScannerModal: $('qrScannerModal'),
         closeQrModalBtn: $('closeQrModalBtn'),
         cancelQrBtn: $('cancelQrBtn'),
@@ -830,13 +911,11 @@
         qrCameraError: $('qrCameraError'),
         qrCameraErrorText: $('qrCameraErrorText'),
 
-        // Lightbox
         imageLightbox: $('imageLightbox'),
         closeLightboxBtn: $('closeLightboxBtn'),
         lightboxImg: $('lightboxImg'),
         lightboxCaption: $('lightboxCaption'),
 
-        // Toast
         toastContainer: $('toastContainer'),
       };
 
@@ -844,7 +923,6 @@
        * 3. HÀM TIỆN ÍCH CHUNG (CDN FALLBACK LOADER, FORMAT, CLIPBOARD, ÂM THANH, TOAST)
        * ========================================================================= */
 
-      /** Nạp script ngoài tuần tự qua danh sách CDN dự phòng */
       const libLoadPromises = {};
       function loadScriptWithFallbacks(key, urls, checkLoadedFn, forceRetry = false) {
         if (checkLoadedFn()) return Promise.resolve(true);
@@ -860,7 +938,7 @@
               const timer = setTimeout(() => {
                 s.remove();
                 resolve(false);
-              }, 8000);
+              }, 6000);
               s.onload = () => {
                 clearTimeout(timer);
                 resolve(checkLoadedFn());
@@ -884,7 +962,6 @@
         return promise;
       }
 
-      /** Sinh mã phòng 6 ký tự dễ đọc */
       function generateRoomCode() {
         let code = '';
         const arr = new Uint32Array(6);
@@ -901,12 +978,10 @@
         return code;
       }
 
-      /** Sinh ID ngắn ngẫu nhiên cho từng file hoặc tin nhắn */
       function uid() {
         return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
       }
 
-      /** Nhận diện sơ bộ tên thiết bị & trình duyệt */
       function detectDefaultDeviceName() {
         const ua = navigator.userAgent || '';
         let os = 'Thiết bị';
@@ -927,7 +1002,6 @@
         return `${os} • ${browser}`;
       }
 
-      /** Định dạng dung lượng byte sang chuỗi dễ đọc */
       function formatBytes(bytes) {
         if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
         const units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -936,14 +1010,12 @@
         return `${val >= 100 || i === 0 ? val.toFixed(0) : val >= 10 ? val.toFixed(1) : val.toFixed(2)} ${units[i]}`;
       }
 
-      /** Định dạng tốc độ truyền (B/s -> KB/s hoặc MB/s) */
       function formatSpeed(bps) {
         if (!Number.isFinite(bps) || bps <= 0) return '0 KB/s';
         if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(2)} MB/s`;
         return `${(bps / 1024).toFixed(1)} KB/s`;
       }
 
-      /** Định dạng thời gian còn lại ước tính (ETA) */
       function formatETA(seconds) {
         if (!Number.isFinite(seconds) || seconds < 0 || seconds > 86400) return '--';
         if (seconds < 1) return '< 1 giây';
@@ -956,7 +1028,6 @@
         return `${h}g ${m % 60}p`;
       }
 
-      /** Escape HTML chống XSS */
       function escapeHTML(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -966,7 +1037,13 @@
           .replace(/'/g, '&#39;');
       }
 
-      /** Chuyển URL trong văn bản thành thẻ liên kết an toàn (không nuốt dấu câu/ngoặc quanh URL) */
+      function isImageRecord(filename, mime) {
+        const lowerMime = String(mime || '').toLowerCase();
+        if (lowerMime.startsWith('image/')) return true;
+        const ext = String(filename || '').toLowerCase().split('.').pop();
+        return IMAGE_EXTS.has(ext);
+      }
+
       function linkifyText(rawText) {
         const text = String(rawText ?? '');
         const urlRegex = /https?:\/\/[^\s<>"']+/gi;
@@ -991,7 +1068,6 @@
         return out;
       }
 
-      /** Sao chép văn bản an toàn (hỗ trợ cả iFrame bị hạn chế Clipboard API) */
       function copyToClipboard(text) {
         return new Promise((resolve) => {
           const fallbackCopy = () => {
@@ -1021,26 +1097,20 @@
         });
       }
 
-      /** Trích xuất mã phòng 6 ký tự từ chuỗi nhập tay, link mời hoặc mã QR */
       function extractRoomCode(raw) {
         if (!raw) return null;
         const trimmed = String(raw).trim();
-        // Trường hợp link có ?join=CODE hoặc &join=CODE
-        const joinMatch = trimmed.match(/[?&]join=([A-Za-z0-9]{4,12})/i);
+        const joinMatch = trimmed.match(/[?&#]join=([A-Za-z0-9]{4,12})/i);
         if (joinMatch) return joinMatch[1].toUpperCase();
-        // Loại bỏ các URL thông thường không chứa tham số ?join=
         if (/^https?:\/\//i.test(trimmed)) return null;
-        // Trường hợp QR có tiền tố P2P:CODE hoặc P2PDROP:CODE
         const prefixMatch = trimmed.match(/^P2P(?:DROP)?:([A-Za-z0-9]{4,12})$/i);
         if (prefixMatch) return prefixMatch[1].toUpperCase();
-        // Trường hợp mã phòng thuần (4-12 ký tự chữ/số, cho phép khoảng trắng hoặc gạch nối phân tách)
         if (!/^[A-Za-z0-9\s-]{4,16}$/.test(trimmed)) return null;
         const cleaned = trimmed.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
         if (cleaned.length >= 4 && cleaned.length <= 12) return cleaned;
         return null;
       }
 
-      /** Hiển thị Toast thông báo mượt mà */
       function showToast(message, type = 'info', duration = 3800) {
         if (!message || !els.toastContainer) return;
 
@@ -1073,7 +1143,7 @@
         }
 
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 shadow-xl backdrop-blur-md transition-all duration-200 ${cfg.box}`;
+        toast.className = `toast-animate pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 shadow-xl backdrop-blur-md transition-all duration-200 ${cfg.box}`;
         toast.innerHTML = `
           <div class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${cfg.badge}">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">${cfg.icon}</svg>
@@ -1100,7 +1170,6 @@
         setTimeout(dismiss, duration);
       }
 
-      /** Phát âm thanh phản hồi nhẹ bằng Web Audio API */
       let sharedAudioCtx = null;
       function playSound(kind) {
         if (!state.soundEnabled) return;
@@ -1138,7 +1207,6 @@
         } catch (_) {}
       }
 
-      /** Sinh icon minh họa loại file theo phần mở rộng & MIME */
       function getFileIconHTML(filename, mime) {
         const lowerName = String(filename || '').toLowerCase();
         const lowerMime = String(mime || '').toLowerCase();
@@ -1147,7 +1215,7 @@
         let cls = 'bg-slate-500/15 text-slate-600 dark:text-slate-300';
         let path = '<path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />';
 
-        if (lowerMime.startsWith('image/') || ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'heic', 'raw'].includes(ext)) {
+        if (lowerMime.startsWith('image/') || ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'heic', 'raw', 'avif'].includes(ext)) {
           cls = 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400';
           path = '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />';
         } else if (lowerMime.startsWith('video/') || ['mp4', 'mov', 'mkv', 'webm', 'avi', 'm4v'].includes(ext)) {
@@ -1174,7 +1242,64 @@
        * 4. CẬP NHẬT TRẠNG THÁI GIAO DIỆN & TẠO MÃ QR
        * ========================================================================= */
 
-      /** Cập nhật thanh trạng thái kết nối, radar, nút ngắt và khóa vùng Dropzone */
+      function updatePingBadge(rtt) {
+        if (!Number.isFinite(rtt)) {
+          els.pingValue.textContent = '-- ms';
+          els.pingValue.className = 'font-mono font-bold text-slate-700 dark:text-slate-200';
+          return;
+        }
+        els.pingValue.textContent = `${rtt} ms`;
+        if (rtt < 80) {
+          els.pingValue.className = 'font-mono font-bold text-emerald-600 dark:text-emerald-400';
+        } else if (rtt <= 200) {
+          els.pingValue.className = 'font-mono font-bold text-amber-600 dark:text-amber-400';
+        } else {
+          els.pingValue.className = 'font-mono font-bold text-rose-600 dark:text-rose-400';
+        }
+      }
+
+      function updateRoomReadyBadge(status) {
+        if (!els.roomReadyBadge) return;
+        const map = {
+          init: {
+            cls: 'inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300',
+            dot: 'h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse',
+            label: 'Đang đăng ký...',
+          },
+          waiting: {
+            cls: 'inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400',
+            dot: 'h-1.5 w-1.5 rounded-full bg-emerald-500',
+            label: 'Sẵn sàng',
+          },
+          connecting: {
+            cls: 'inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-400',
+            dot: 'h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse',
+            label: 'Đang ghép đôi...',
+          },
+          connected: {
+            cls: 'inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400',
+            dot: 'h-1.5 w-1.5 rounded-full bg-emerald-500',
+            label: 'Đã kết nối',
+          },
+          error: {
+            cls: 'inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400',
+            dot: 'h-1.5 w-1.5 rounded-full bg-rose-500',
+            label: 'Mất tín hiệu',
+          },
+        };
+        const cfg = map[status] || map.init;
+        els.roomReadyBadge.className = cfg.cls;
+        els.roomReadyBadge.innerHTML = `<span class="${cfg.dot}"></span><span>${cfg.label}</span>`;
+      }
+
+      function setConnectBtnBusy(busy, label = 'Đang nối...') {
+        if (!els.connectFastBtn) return;
+        els.connectFastBtn.disabled = !!busy;
+        const span = els.connectFastBtn.querySelector('span');
+        if (span) span.textContent = busy ? label : 'Kết nối';
+      }
+
+      /** Cập nhật thanh trạng thái kết nối, radar, nút hành động và trạng thái vùng Dropzone */
       function setConnectionUI(status, title, sub) {
         if (title !== undefined) els.statusTitle.textContent = title;
         if (sub !== undefined) els.statusSub.textContent = sub;
@@ -1182,27 +1307,46 @@
         const isConnected = status === 'connected';
         const isConnecting = status === 'connecting';
         const isWaiting = status === 'waiting';
+        const isError = status === 'error';
 
-        // Hiển thị sóng radar khi đang chờ ghép đôi hoặc đang bắt tay
         const showRadar = isWaiting || isConnecting;
         els.radarRing1.classList.toggle('hidden', !showRadar);
         els.radarRing2.classList.toggle('hidden', !showRadar);
 
-        // Màu chấm trạng thái
+        // Viền & nền thanh trạng thái phản hồi trực quan theo pha kết nối
+        els.statusBar.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border bg-white dark:bg-night-900 px-4 py-3 shadow-sm transition-[border-color,box-shadow] duration-200';
         els.statusDot.className = 'relative h-3.5 w-3.5 rounded-full transition-colors';
+
         if (isConnected) {
+          els.statusBar.classList.add('border-emerald-500/40', 'shadow-emerald-500/10');
           els.statusDot.classList.add('bg-emerald-500', 'shadow-[0_0_12px_rgba(16,185,129,0.75)]');
         } else if (isConnecting) {
+          els.statusBar.classList.add('border-cyan-500/45', 'shadow-cyan-500/10');
           els.statusDot.classList.add('bg-cyan-500', 'shadow-[0_0_12px_rgba(6,182,212,0.75)]');
         } else if (isWaiting) {
+          els.statusBar.classList.add('border-slate-200/90', 'dark:border-slate-800');
           els.statusDot.classList.add('bg-indigo-500', 'shadow-[0_0_12px_rgba(99,102,241,0.7)]');
+        } else if (isError) {
+          els.statusBar.classList.add('border-rose-500/40');
+          els.statusDot.classList.add('bg-rose-500', 'shadow-[0_0_12px_rgba(244,63,94,0.7)]');
         } else {
+          els.statusBar.classList.add('border-slate-200/90', 'dark:border-slate-800');
           els.statusDot.classList.add('bg-amber-400', 'shadow-[0_0_12px_rgba(251,191,36,0.7)]');
         }
 
-        // Nút Ngắt kết nối & Thẻ chế độ
+        updateRoomReadyBadge(status);
+
         els.disconnectBtn.classList.toggle('hidden', !isConnected);
         els.disconnectBtn.classList.toggle('inline-flex', isConnected);
+
+        const showCancelConnect = isConnecting && !isConnected;
+        els.cancelConnectBtn.classList.toggle('hidden', !showCancelConnect);
+        els.cancelConnectBtn.classList.toggle('inline-flex', showCancelConnect);
+
+        els.retrySignalingBtn.classList.toggle('hidden', !isError);
+        els.retrySignalingBtn.classList.toggle('inline-flex', isError);
+
+        setConnectBtnBusy(isConnecting && !isConnected);
 
         if (isConnected && state.connectedMode) {
           els.connectionModeTag.textContent = state.connectedMode === 'manual' ? 'LAN / Thủ công' : 'Nhanh • P2P';
@@ -1212,15 +1356,22 @@
         }
 
         if (!isConnected) {
-          els.pingValue.textContent = '-- ms';
+          updatePingBadge(NaN);
         }
 
-        // Nhãn nhắc trạng thái ở vùng kéo thả file
         els.dropzoneLockHint.classList.toggle('hidden', isConnected);
         els.dropzoneLockHint.classList.toggle('inline-flex', !isConnected);
+
+        // Cập nhật giao diện Dropzone theo trạng thái khóa / sẵn sàng
+        if (isConnected) {
+          els.fileDropzone.classList.remove('opacity-85', 'border-slate-300', 'dark:border-slate-700');
+          els.fileDropzone.classList.add('border-cyan-500/50', 'dark:border-cyan-500/40');
+        } else {
+          els.fileDropzone.classList.add('opacity-85', 'border-slate-300', 'dark:border-slate-700');
+          els.fileDropzone.classList.remove('border-cyan-500/50', 'dark:border-cyan-500/40');
+        }
       }
 
-      /** Phân tích URL hiện tại để chọn chế độ QR thông minh (Link mời vs Mã phòng) */
       function getShareableInviteInfo(roomCode) {
         const href = String(window.location.href || '');
         const proto = String(window.location.protocol || '');
@@ -1246,13 +1397,11 @@
         return { isValidHttpUrl: false, isShortUrl: false, url: '' };
       }
 
-      /** Xác định chế độ QR mặc định theo môi trường đang chạy */
       function getDefaultQrMode(roomCode) {
         const info = getShareableInviteInfo(roomCode);
         return info.isValidHttpUrl && info.isShortUrl ? 'link' : 'code';
       }
 
-      /** Cập nhật trạng thái nút chuyển [Mã phòng] | [Link mời] */
       function updateQrModeToggleUI() {
         const activeCls = 'rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-3 py-1 text-[11px] font-bold text-white shadow-sm transition-colors';
         const inactiveCls = 'rounded-lg px-3 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
@@ -1266,12 +1415,6 @@
         }
       }
 
-      /**
-       * Vẽ mã QR chuẩn ISO/IEC 18004 bằng thư viện qrcode-generator@1.4.4
-       * - Đen tuyệt đối (#000000) trên nền trắng tuyệt đối (#FFFFFF)
-       * - Kích thước module nguyên (integer px), tắt khử răng cưa (imageSmoothingEnabled = false)
-       * - Vùng đệm trắng Quiet Zone tối thiểu 4 modules ở cả 4 cạnh
-       */
       function drawQrCanvas(canvas, payload, targetPx) {
         const qr = window.qrcode(0, 'M');
         qr.addData(payload);
@@ -1290,14 +1433,12 @@
         canvas.style.height = 'auto';
         canvas.style.aspectRatio = '1 / 1';
 
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.imageSmoothingEnabled = false;
 
-        // Phủ nền trắng tuyệt đối (bao gồm cả Quiet Zone 4 modules)
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvasSize, canvasSize);
 
-        // Vẽ các ô dữ liệu đen tuyệt đối
         ctx.fillStyle = '#000000';
         for (let row = 0; row < moduleCount; row++) {
           for (let col = 0; col < moduleCount; col++) {
@@ -1313,7 +1454,6 @@
         }
       }
 
-      /** Nạp thư viện qrcode-generator@1.4.4 có fallback và vẽ lại QR */
       async function ensureQrLibraryLoaded(forceRetry = false) {
         if (typeof window.qrcode === 'function') {
           state.qrLibStatus = 'ready';
@@ -1333,11 +1473,9 @@
         return ok;
       }
 
-      /** Render mã QR cho phòng hiện tại (KHÔNG BAO GIỜ vẽ ô giả khi lỗi thư viện) */
       function renderQRCode(roomCode) {
         const info = getShareableInviteInfo(roomCode);
 
-        // Nếu đang chọn chế độ Link nhưng môi trường không có URL http/https hợp lệ thì tự lùi về Mã phòng
         if (state.qrPayloadMode === 'link' && !info.isValidHttpUrl) {
           state.qrPayloadMode = 'code';
         }
@@ -1355,7 +1493,6 @@
 
         els.qrContainer.innerHTML = '';
 
-        // Đang tải thư viện từ CDN
         if (state.qrLibStatus === 'loading') {
           els.qrZoomBadge.classList.add('hidden');
           els.qrContainer.innerHTML = `
@@ -1367,7 +1504,6 @@
           return;
         }
 
-        // Lỗi tải CDN / Mất mạng hoàn toàn -> Hiện thông báo + nút Tải lại QR (KHÔNG vẽ QR giả)
         if (state.qrLibStatus === 'error' || typeof window.qrcode !== 'function') {
           els.qrZoomBadge.classList.add('hidden');
           const errBox = document.createElement('div');
@@ -1399,12 +1535,17 @@
           return;
         }
 
-        // Thư viện đã sẵn sàng -> Vẽ canvas sắc nét chuẩn ISO/IEC 18004
         try {
           const canvas = document.createElement('canvas');
-          canvas.className = 'qr-crisp-canvas max-w-full h-auto';
-          drawQrCanvas(canvas, payload, 224);
-          els.qrContainer.appendChild(canvas);
+          drawQrCanvas(canvas, payload, 216);
+          const img = document.createElement('img');
+          img.src = canvas.toDataURL('image/png');
+          img.alt = 'Mã QR kết nối phòng P2P';
+          img.width = canvas.width;
+          img.height = canvas.height;
+          img.className = 'qr-crisp-canvas max-w-full h-auto';
+          img.style.width = `${canvas.width}px`;
+          els.qrContainer.appendChild(img);
           els.qrZoomBadge.classList.remove('hidden');
           els.qrZoomBadge.classList.add('inline-flex');
         } catch (err) {
@@ -1414,7 +1555,6 @@
         }
       }
 
-      /** Mở modal phóng to mã QR trên nền trắng để quét từ xa dễ dàng */
       function openQrZoomModal() {
         if (state.qrLibStatus !== 'ready' || typeof window.qrcode !== 'function' || !state.currentQrPayload) {
           return;
@@ -1445,7 +1585,126 @@
        * 5. LỚP TRUYỀN TẢI THỐNG NHẤT (UNIFIED WEBRTC TRANSPORT LAYER)
        * ========================================================================= */
 
-      /** Lấy đối tượng RTCDataChannel gốc từ chế độ đang hoạt động */
+      function isSignalingSocketReady(peer) {
+        if (!peer || peer.destroyed || peer.disconnected || !peer.open) return false;
+        try {
+          if (peer.socket && typeof peer.socket._wsOpen === 'function') {
+            return peer.socket._wsOpen();
+          }
+        } catch (_) {}
+        return true;
+      }
+
+      function setWaitingOrRecoveringStatus() {
+        if (state.isConnected) return;
+        if (isSignalingSocketReady(state.peer)) {
+          setConnectionUI(
+            'waiting',
+            'Đang chờ kết nối',
+            `Mã phòng ${state.myRoomCode} đã sẵn sàng — Quét QR hoặc nhập mã từ máy kia`
+          );
+        } else if (state.peer && !state.peer.destroyed && state.peer.disconnected) {
+          setConnectionUI('init', 'Đang kết nối lại máy chủ tín hiệu...', 'Vui lòng chờ giây lát để khôi phục mã phòng');
+          try { state.peer.reconnect(); } catch (_) {}
+        } else {
+          setConnectionUI('init', 'Đang khởi tạo lại phòng...', 'Vui lòng chờ giây lát');
+        }
+      }
+
+      /**
+       * Khắc phục race condition addIceCandidate trong PeerJS 1.5.4:
+       * Khi khởi tạo kết nối WebRTC lần đầu (cold start), ICE candidate có thể tới trước
+       * hoặc song song với async setRemoteDescription -> trình duyệt ném InvalidStateError
+       * làm rơi mất những candidate đầu tiên và khiến lần kết nối đầu tiên bị treo/thất bại.
+       */
+      function installIceCandidateQueue(pc) {
+        if (!pc || pc.__iceQueueInstalled) return;
+        pc.__iceQueueInstalled = true;
+
+        const origAdd = pc.addIceCandidate.bind(pc);
+        const origSetRemote = pc.setRemoteDescription.bind(pc);
+        const pending = [];
+        let flushing = false;
+        let fallbackPoll = null;
+
+        const drainQueue = async () => {
+          if (flushing || !pc.remoteDescription || pc.signalingState === 'closed') return;
+          flushing = true;
+          if (fallbackPoll) {
+            clearInterval(fallbackPoll);
+            fallbackPoll = null;
+          }
+          try {
+            while (pending.length > 0 && pc.remoteDescription && pc.signalingState !== 'closed') {
+              const item = pending.shift();
+              try {
+                await origAdd(item.candidate);
+                item.resolve();
+              } catch (err) {
+                if (pc.signalingState === 'closed') {
+                  item.resolve();
+                } else {
+                  item.reject(err);
+                }
+              }
+            }
+          } finally {
+            flushing = false;
+            if (pending.length > 0 && pc.remoteDescription && pc.signalingState !== 'closed') {
+              drainQueue();
+            }
+          }
+        };
+
+        pc.addEventListener('signalingstatechange', () => {
+          if (pc.signalingState === 'closed') {
+            if (fallbackPoll) {
+              clearInterval(fallbackPoll);
+              fallbackPoll = null;
+            }
+            while (pending.length > 0) {
+              pending.shift().resolve();
+            }
+            return;
+          }
+          if (pc.remoteDescription) {
+            drainQueue();
+          }
+        });
+
+        pc.setRemoteDescription = function (desc) {
+          return origSetRemote(desc).then((res) => {
+            drainQueue();
+            return res;
+          });
+        };
+
+        pc.addIceCandidate = function (candidate) {
+          if (pc.signalingState === 'closed') {
+            return Promise.resolve();
+          }
+          if (!pc.remoteDescription || flushing || pending.length > 0) {
+            return new Promise((resolve, reject) => {
+              pending.push({ candidate, resolve, reject });
+              if (pc.remoteDescription) {
+                drainQueue();
+              } else if (!fallbackPoll) {
+                let ticks = 0;
+                fallbackPoll = setInterval(() => {
+                  ticks++;
+                  if (pc.remoteDescription || pc.signalingState === 'closed' || ticks > 60) {
+                    clearInterval(fallbackPoll);
+                    fallbackPoll = null;
+                    if (pc.remoteDescription) drainQueue();
+                  }
+                }, 50);
+              }
+            });
+          }
+          return origAdd(candidate);
+        };
+      }
+
       function getActiveDataChannel() {
         if (state.connectedMode === 'fast' && state.peerConn && state.peerConn.dataChannel) {
           return state.peerConn.dataChannel;
@@ -1456,7 +1715,6 @@
         return null;
       }
 
-      /** Lấy đối tượng RTCPeerConnection đang hoạt động */
       function getActivePeerConnection() {
         if (state.connectedMode === 'fast' && state.peerConn && state.peerConn.peerConnection) {
           return state.peerConn.peerConnection;
@@ -1467,7 +1725,6 @@
         return null;
       }
 
-      /** Tính kích thước chunk an toàn theo SCTP maxMessageSize của kết nối hiện tại */
       function getSafeChunkSize() {
         const pc = getActivePeerConnection();
         const maxMsg = pc && pc.sctp && Number.isFinite(pc.sctp.maxMessageSize) ? pc.sctp.maxMessageSize : 0;
@@ -1488,10 +1745,21 @@
         }
       }
 
+      function cancelFastConnectFlow() {
+        state.connectFlowSeq++;
+        state.connectFlow = null;
+        if (state.fastRetryTimer) {
+          clearTimeout(state.fastRetryTimer);
+          state.fastRetryTimer = null;
+        }
+      }
+
       function cleanupFastPeerConn() {
         clearFastTimers();
         const conn = state.peerConn;
         state.peerConn = null;
+        state.peerConnStartedAt = 0;
+        state.peerConnHasIceActivity = false;
         if (conn) {
           try { conn.removeAllListeners && conn.removeAllListeners(); } catch (_) {}
           try { conn.close(); } catch (_) {}
@@ -1502,6 +1770,10 @@
         if (state.manualDisconnectTimer) {
           clearTimeout(state.manualDisconnectTimer);
           state.manualDisconnectTimer = null;
+        }
+        if (state.manualHandshakeTimer) {
+          clearTimeout(state.manualHandshakeTimer);
+          state.manualHandshakeTimer = null;
         }
         const dc = state.manualDc;
         state.manualDc = null;
@@ -1524,7 +1796,6 @@
         }
       }
 
-      /** Gửi gói tin điều khiển JSON (dạng string qua DataChannel) */
       function sendControlJSON(obj) {
         const str = JSON.stringify(obj);
         try {
@@ -1547,7 +1818,6 @@
         return false;
       }
 
-      /** Gửi gói nhị phân ArrayBuffer trực tiếp qua RTCDataChannel */
       function sendBinaryChunk(arrayBuffer) {
         try {
           const dc = getActiveDataChannel();
@@ -1565,11 +1835,10 @@
         return false;
       }
 
-      /** Kiểm soát luồng (Backpressure): Chờ bộ đệm DataChannel hạ xuống ngưỡng an toàn */
-      function waitForBufferDrain(targetAmount = LOW_WATER_MARK) {
+      function waitForBufferDrain(targetAmount = LOW_WATER_MARK, outgoingCtx = null) {
         return new Promise((resolve) => {
           const dc = getActiveDataChannel();
-          if (!dc || dc.readyState !== 'open') {
+          if ((outgoingCtx && outgoingCtx.cancelled) || !dc || dc.readyState !== 'open') {
             resolve();
             return;
           }
@@ -1589,6 +1858,9 @@
             dc.removeEventListener('bufferedamountlow', onLow);
             dc.removeEventListener('close', finish);
             clearInterval(pollTimer);
+            if (outgoingCtx && outgoingCtx.cancelWaiters) {
+              outgoingCtx.cancelWaiters.delete(finish);
+            }
             resolve();
           };
 
@@ -1596,26 +1868,33 @@
             if (dc.bufferedAmount <= targetAmount) finish();
           };
 
+          if (outgoingCtx && outgoingCtx.cancelWaiters) {
+            outgoingCtx.cancelWaiters.add(finish);
+          }
+
           try {
             dc.bufferedAmountLowThreshold = targetAmount;
             dc.addEventListener('bufferedamountlow', onLow);
             dc.addEventListener('close', finish);
           } catch (_) {}
 
-          // Polling dự phòng đảm bảo không bao giờ treo trên mọi trình duyệt
           const pollTimer = setInterval(() => {
-            if (!state.isConnected || dc.readyState !== 'open' || dc.bufferedAmount <= targetAmount) {
+            if (
+              (outgoingCtx && outgoingCtx.cancelled) ||
+              !state.isConnected ||
+              dc.readyState !== 'open' ||
+              dc.bufferedAmount <= targetAmount
+            ) {
               finish();
             }
           }, 25);
         });
       }
 
-      /** Đợi xả sạch bộ đệm trước khi gửi tín hiệu kết thúc file */
       function waitForBufferEmpty(outgoingCtx) {
         return new Promise((resolve) => {
           const dc = getActiveDataChannel();
-          if (!dc || dc.readyState !== 'open' || dc.bufferedAmount === 0) {
+          if ((outgoingCtx && outgoingCtx.cancelled) || !dc || dc.readyState !== 'open' || dc.bufferedAmount === 0) {
             resolve();
             return;
           }
@@ -1627,12 +1906,19 @@
             dc.removeEventListener('bufferedamountlow', onLow);
             dc.removeEventListener('close', finish);
             clearInterval(pollTimer);
+            if (outgoingCtx && outgoingCtx.cancelWaiters) {
+              outgoingCtx.cancelWaiters.delete(finish);
+            }
             resolve();
           };
 
           const onLow = () => {
             if (dc.bufferedAmount === 0) finish();
           };
+
+          if (outgoingCtx && outgoingCtx.cancelWaiters) {
+            outgoingCtx.cancelWaiters.add(finish);
+          }
 
           try {
             dc.bufferedAmountLowThreshold = 0;
@@ -1653,18 +1939,23 @@
         });
       }
 
-      /** Gọi khi kênh P2P DataChannel đã thông suốt (dùng chung cho cả 2 chế độ) */
       function handleChannelOpen(mode) {
         if (state.isConnected && state.connectedMode === mode) return;
 
         clearFastTimers();
+        cancelFastConnectFlow();
         if (state.manualDisconnectTimer) {
           clearTimeout(state.manualDisconnectTimer);
           state.manualDisconnectTimer = null;
         }
+        if (state.manualHandshakeTimer) {
+          clearTimeout(state.manualHandshakeTimer);
+          state.manualHandshakeTimer = null;
+        }
 
         state.isConnected = true;
         state.connectedMode = mode;
+        state.lastActivityAt = Date.now();
 
         const dc = getActiveDataChannel();
         if (dc) {
@@ -1682,23 +1973,24 @@
         playSound('connect');
         showToast('Đã kết nối P2P trực tiếp thành công!', 'success');
 
-        // Gửi lời chào kèm tên thiết bị
         sendControlJSON({ type: 'hello', name: state.myDeviceName });
 
-        // Bắt đầu đo độ trễ Ping định kỳ mỗi 3 giây
         stopPingLoop();
         sendControlJSON({ type: 'ping', ts: Date.now() });
         state.pingInterval = setInterval(() => {
-          if (state.isConnected) {
-            sendControlJSON({ type: 'ping', ts: Date.now() });
+          if (!state.isConnected) return;
+          if (state.lastActivityAt > 0 && Date.now() - state.lastActivityAt > PING_STALE_MS) {
+            cleanupFastPeerConn();
+            cleanupManualPeer();
+            handleChannelClosed('Mất phản hồi từ thiết bị kia.');
+            return;
           }
-        }, 3000);
+          sendControlJSON({ type: 'ping', ts: Date.now() });
+        }, PING_INTERVAL_MS);
 
-        // Nếu đang có file chờ sẵn trong hàng đợi, tự động gửi
         processSendQueue();
       }
 
-      /** Dừng vòng lặp đo Ping */
       function stopPingLoop() {
         if (state.pingInterval) {
           clearInterval(state.pingInterval);
@@ -1706,22 +1998,28 @@
         }
       }
 
-      /** Xử lý khi kết nối bị đóng hoặc mất mạng */
       function handleChannelClosed(reasonMsg) {
         const wasConnected = state.isConnected;
         state.isConnected = false;
         state.connectedMode = null;
+        state.lastActivityAt = 0;
         stopPingLoop();
         clearFastTimers();
         if (state.manualDisconnectTimer) {
           clearTimeout(state.manualDisconnectTimer);
           state.manualDisconnectTimer = null;
         }
+        if (state.manualHandshakeTimer) {
+          clearTimeout(state.manualHandshakeTimer);
+          state.manualHandshakeTimer = null;
+        }
         state.incomingTextParts.clear();
 
-        // Hủy các tác vụ file đang chạy dở & hàng đợi để giải phóng bộ nhớ
         if (state.activeOutgoing) {
           state.activeOutgoing.cancelled = true;
+          if (state.activeOutgoing.cancelWaiters) {
+            for (const fn of state.activeOutgoing.cancelWaiters) fn();
+          }
           if (state.activeOutgoing.ackResolver) state.activeOutgoing.ackResolver(false);
           markTransferError(state.activeOutgoing.id, 'Mất kết nối');
           state.activeOutgoing = null;
@@ -1746,18 +2044,7 @@
         updateFileListMeta();
 
         if (state.peer && !state.peer.destroyed) {
-          if (state.peer.open) {
-            setConnectionUI(
-              'waiting',
-              'Đang chờ kết nối',
-              `Mã phòng ${state.myRoomCode} đã sẵn sàng nhận ghép đôi`
-            );
-          } else if (state.peer.disconnected) {
-            setConnectionUI('init', 'Đang kết nối lại máy chủ tín hiệu...', 'Vui lòng chờ giây lát để khôi phục mã phòng');
-            try { state.peer.reconnect(); } catch (_) {}
-          } else {
-            setConnectionUI('init', 'Đang khởi tạo lại phòng...', 'Vui lòng chờ giây lát');
-          }
+          setWaitingOrRecoveringStatus();
         } else {
           setConnectionUI('init', 'Đã ngắt kết nối', 'Sẵn sàng thiết lập phiên kết nối mới');
         }
@@ -1768,8 +2055,8 @@
         }
       }
 
-      /** Ngắt kết nối chủ động từ người dùng */
       function disconnectActiveSession(silent = false, customMsg = '') {
+        cancelFastConnectFlow();
         if (state.isConnected) {
           sendControlJSON({ type: 'bye' });
         }
@@ -1778,8 +2065,8 @@
         handleChannelClosed(customMsg || (silent ? '' : 'Bạn đã ngắt kết nối P2P.'));
       }
 
-      /** Phân luồng dữ liệu đến từ DataChannel (Xử lý đồng bộ để bảo toàn thứ tự gói chunk & file-end) */
       function handleIncomingData(data) {
+        state.lastActivityAt = Date.now();
         try {
           if (typeof data === 'string') {
             const msg = JSON.parse(data);
@@ -1797,7 +2084,6 @@
         }
       }
 
-      /** Xử lý các gói tin điều khiển JSON */
       function handleControlMessage(msg) {
         if (!msg || !msg.type) return;
 
@@ -1825,7 +2111,7 @@
           case 'pong':
             if (typeof msg.ts === 'number') {
               const rtt = Math.max(1, Math.round(Date.now() - msg.ts));
-              els.pingValue.textContent = `${rtt} ms`;
+              updatePingBadge(rtt);
             }
             break;
 
@@ -1885,7 +2171,16 @@
 
           case 'file-ack':
             if (state.activeOutgoing && state.activeOutgoing.id === msg.id && state.activeOutgoing.ackResolver) {
-              state.activeOutgoing.ackResolver(true);
+              state.activeOutgoing.ackResolver('ack');
+            }
+            break;
+
+          case 'file-error':
+            if (state.activeOutgoing && state.activeOutgoing.id === msg.id) {
+              state.activeOutgoing.remoteErrorMsg = msg.reason || 'Lỗi phía máy nhận';
+              if (state.activeOutgoing.ackResolver) {
+                state.activeOutgoing.ackResolver('remote-error');
+              }
             }
             break;
 
@@ -1896,19 +2191,60 @@
       }
 
       /* =========================================================================
-       * 6. CHẾ ĐỘ NHANH: PEERJS SIGNALING + MÃ PHÒNG + AUTO-JOIN
+       * 6. CHẾ ĐỘ NHANH: PEERJS SIGNALING + AUTO-RETRY + MÃ PHÒNG + AUTO-JOIN
        * ========================================================================= */
-      async function initFastPeer(customCode, resetQrMode = false) {
-        const initSeq = ++state.peerInitSeq;
 
-        // Dọn kết nối nhanh cũ (nếu không ở chế độ thủ công)
+      function clearSignalingTimers() {
+        if (state.peerOpenTimer) {
+          clearTimeout(state.peerOpenTimer);
+          state.peerOpenTimer = null;
+        }
+        if (state.signalingRetryTimer) {
+          clearTimeout(state.signalingRetryTimer);
+          state.signalingRetryTimer = null;
+        }
+      }
+
+      function scheduleSignalingRecovery(reasonText) {
+        if (state.isConnected) return;
+        clearSignalingTimers();
+        if (state.signalingRetryCount >= 3) {
+          setConnectionUI(
+            'error',
+            'Không thể kết nối máy chủ tín hiệu',
+            reasonText || 'Kiểm tra kết nối mạng, bấm "Kết nối lại" hoặc dùng tab Thủ công (Offline/LAN)'
+          );
+          return;
+        }
+        const delays = [1500, 3000, 5000];
+        const delay = delays[state.signalingRetryCount] || 3000;
+        state.signalingRetryCount++;
+        setConnectionUI(
+          'init',
+          `Đang kết nối lại máy chủ tín hiệu (${state.signalingRetryCount}/3)...`,
+          reasonText || 'Hệ thống tự động khôi phục mã phòng'
+        );
+        state.signalingRetryTimer = setTimeout(() => {
+          state.signalingRetryTimer = null;
+          if (!state.isConnected) {
+            initFastPeer(state.myRoomCode || generateRoomCode(), false, true);
+          }
+        }, delay);
+      }
+
+      async function initFastPeer(customCode, resetQrMode = false, preserveRetryCount = false) {
+        const initSeq = ++state.peerInitSeq;
+        clearSignalingTimers();
+        if (!preserveRetryCount) {
+          state.signalingRetryCount = 0;
+        }
+
         if (state.connectedMode === 'fast') {
           disconnectActiveSession(true);
         } else {
           cleanupFastPeerConn();
         }
 
-        // Đóng Peer cũ nếu tồn tại
         if (state.peer) {
           const oldPeer = state.peer;
           state.peer = null;
@@ -1930,11 +2266,10 @@
           () => typeof window.Peer === 'function'
         );
 
-        // Nếu người dùng vừa bấm "Tạo mã mới" trong lúc đang tải CDN thì bỏ qua lượt cũ
         if (initSeq !== state.peerInitSeq) return;
 
         if (!peerLoaded || typeof window.Peer !== 'function') {
-          setConnectionUI('init', 'Không tải được thư viện PeerJS', 'Hãy kiểm tra kết nối mạng hoặc chuyển sang tab Thủ công (Offline/LAN)');
+          setConnectionUI('error', 'Không tải được thư viện PeerJS', 'Hãy kiểm tra kết nối mạng hoặc chuyển sang tab Thủ công (Offline/LAN)');
           showToast('Không thể tải PeerJS. Bạn có thể dùng chế độ Thủ công (Offline/LAN).', 'error');
           return;
         }
@@ -1947,14 +2282,23 @@
             secure: true,
             config: {
               iceServers: ICE_SERVERS,
-              iceCandidatePoolSize: 4,
             },
           });
           state.peer = peer;
 
+          // Watchdog chống treo khi WebSocket signaling bị kẹt ở lần khởi tạo đầu
+          state.peerOpenTimer = setTimeout(() => {
+            if (state.peer !== peer || initSeq !== state.peerInitSeq || peer.open || peer.destroyed) return;
+            try { peer.destroy(); } catch (_) {}
+            if (state.peer === peer) state.peer = null;
+            scheduleSignalingRecovery('Máy chủ tín hiệu phản hồi chậm, đang thử lại...');
+          }, PEER_OPEN_TIMEOUT_MS);
+
           peer.on('open', () => {
-            if (state.peer !== peer) return;
+            if (state.peer !== peer || initSeq !== state.peerInitSeq) return;
+            clearSignalingTimers();
             state.unavailableIdRetries = 0;
+            state.signalingRetryCount = 0;
 
             if (!state.isConnected) {
               setConnectionUI(
@@ -1964,18 +2308,24 @@
               );
             }
 
-            // Nếu mở trang từ link mời ?join=CODE hoặc vừa bấm Kết nối khi Peer đang khởi tạo
+            // Tự động kết nối nếu có mã đang chờ (link ?join=CODE hoặc bấm Kết nối trước khi Peer open, hoặc auto-retry)
             if (state.pendingAutoJoinCode) {
               const target = state.pendingAutoJoinCode;
+              const isAuto = !!state.pendingIsAutoJoin;
+              const existingFlow = state.connectFlow && state.connectFlow.targetCode === target ? state.connectFlow : null;
               state.pendingAutoJoinCode = null;
+              state.pendingIsAutoJoin = false;
               if (target !== state.myRoomCode) {
                 els.remoteCodeInput.value = target;
-                connectToFastRoom(target);
+                if (existingFlow) {
+                  attemptFastConnect(existingFlow);
+                } else {
+                  connectToFastRoom(target, isAuto);
+                }
               }
             }
           });
 
-          // Nhận yêu cầu kết nối đến từ máy khác
           peer.on('connection', (conn) => {
             if (state.peer !== peer) {
               try { conn.close(); } catch (_) {}
@@ -1987,15 +2337,26 @@
               return;
             }
 
-            // Xử lý glare: nếu cả 2 máy cùng bấm Kết nối tới nhau đồng thời
+            // Nếu đang ở giữa vòng tự động thử lại, hủy vòng thử và đón nhận kết nối đến ngay
+            if (state.fastRetryTimer) {
+              cancelFastConnectFlow();
+            }
+
+            // Xử lý glare khi hai máy kết nối đồng thời, tránh deadlock do kết nối đi cũ bị kẹt
             if (state.peerConn && state.peerConn.peer === conn.peer) {
-              if (peer.id < conn.peer) {
-                // Giữ kết nối chủ động đi ra, từ chối kết nối đến trùng
+              const pc = state.peerConn.peerConnection;
+              const iceState = pc ? pc.iceConnectionState : '';
+              const sigState = pc ? pc.signalingState : '';
+              const isFreshOutgoing = Date.now() - state.peerConnStartedAt < 4000;
+              const isHealthy = iceState !== 'failed' && iceState !== 'closed' && sigState !== 'closed';
+              if (peer.id < conn.peer && isFreshOutgoing && isHealthy) {
                 try { conn.close(); } catch (_) {}
                 return;
               }
+              cancelFastConnectFlow();
               cleanupFastPeerConn();
             } else if (state.peerConn) {
+              cancelFastConnectFlow();
               cleanupFastPeerConn();
             }
 
@@ -2011,7 +2372,7 @@
               if (state.peer === peer && !peer.destroyed && peer.disconnected) {
                 try { peer.reconnect(); } catch (_) {}
               }
-            }, 2000);
+            }, 1500);
           });
 
           peer.on('error', (err) => {
@@ -2020,39 +2381,135 @@
             const type = err && err.type ? err.type : '';
 
             if (type === 'unavailable-id') {
+              clearSignalingTimers();
               if (state.unavailableIdRetries < 5) {
                 state.unavailableIdRetries++;
-                initFastPeer(generateRoomCode(), false);
+                initFastPeer(generateRoomCode(), false, false);
               } else {
-                setConnectionUI('init', 'Không thể đăng ký mã phòng', 'Hãy bấm "Tạo mã mới" hoặc dùng tab Thủ công (Offline/LAN)');
+                setConnectionUI('error', 'Không thể đăng ký mã phòng', 'Hãy bấm "Tạo mã mới" hoặc dùng tab Thủ công (Offline/LAN)');
                 showToast('Không thể đăng ký mã phòng trên máy chủ PeerJS.', 'error');
               }
               return;
             }
+
             if (type === 'peer-unavailable') {
-              cleanupFastPeerConn();
-              showToast('Không tìm thấy mã phòng này. Hãy kiểm tra lại mã hoặc đảm bảo máy kia đang mở trang.', 'error');
-              if (!state.isConnected) {
-                setConnectionUI('waiting', 'Đang chờ kết nối', `Mã phòng ${state.myRoomCode} đã sẵn sàng`);
-              }
+              handleOutgoingFailure('peer-unavailable', 'Không tìm thấy mã phòng này. Hãy kiểm tra lại mã hoặc đảm bảo máy kia đang mở trang.');
               return;
             }
+
+            if (type === 'webrtc') {
+              // Lỗi ICE/SDP lẻ tẻ trong lúc bắt tay được xử lý bởi iceStateChanged / auto-retry
+              return;
+            }
+
             if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed') {
+              clearSignalingTimers();
               if (!state.isConnected) {
-                setConnectionUI('init', 'Lỗi máy chủ tín hiệu PeerJS', 'Kiểm tra mạng hoặc dùng tab Thủ công (Offline/LAN)');
+                scheduleSignalingRecovery('Mất kết nối tới máy chủ tín hiệu PeerJS.');
               }
-              showToast('Lỗi mạng signaling PeerJS. Bạn có thể thử lại hoặc dùng tab Thủ công (Offline/LAN).', 'error');
               return;
             }
-            showToast(`Lỗi kết nối P2P: ${err.message || type || 'Không xác định'}`, 'error');
+
+            if (!state.connectFlow) {
+              showToast(`Lỗi kết nối P2P: ${err.message || type || 'Không xác định'}`, 'error');
+            }
           });
         } catch (err) {
-          showToast('Không thể khởi tạo PeerJS: ' + err.message, 'error');
+          scheduleSignalingRecovery('Không thể khởi tạo PeerJS: ' + err.message);
         }
       }
 
-      /** Chủ động gọi kết nối tới mã phòng khác ở Chế độ Nhanh */
-      function connectToFastRoom(rawInput) {
+      /** Xử lý thất bại của phiên kết nối đi kèm cơ chế tự động thử lại (chống lỗi lần đầu) */
+      function handleOutgoingFailure(reasonType, finalUserMsg) {
+        cleanupFastPeerConn();
+
+        const flow = state.connectFlow;
+        if (!flow || flow.token !== state.connectFlowSeq) {
+          if (!state.isConnected) {
+            setWaitingOrRecoveringStatus();
+          }
+          return;
+        }
+
+        const allowRetryPeerUnavailable = flow.isAutoJoin || flow.attempt === 1;
+        const canRetry =
+          flow.attempt < flow.maxAttempts &&
+          (reasonType !== 'peer-unavailable' || allowRetryPeerUnavailable);
+
+        if (canRetry) {
+          flow.attempt++;
+          const needSignalingReset = !isSignalingSocketReady(state.peer) || (!state.peerConnHasIceActivity && reasonType === 'timeout');
+          const delay = reasonType === 'peer-unavailable' ? 1400 : 950;
+
+          setConnectionUI(
+            'connecting',
+            `Đang tự động thử kết nối lại (${flow.attempt}/${flow.maxAttempts}) tới ${flow.targetCode}...`,
+            needSignalingReset ? 'Đang làm mới đường truyền tín hiệu WebRTC...' : 'Đang thiết lập lại đường hầm P2P trực tiếp'
+          );
+
+          state.fastRetryTimer = setTimeout(() => {
+            state.fastRetryTimer = null;
+            if (!state.connectFlow || state.connectFlow.token !== flow.token || state.isConnected) return;
+            if (needSignalingReset || !isSignalingSocketReady(state.peer)) {
+              state.pendingAutoJoinCode = flow.targetCode;
+              state.pendingIsAutoJoin = flow.isAutoJoin;
+              initFastPeer(state.myRoomCode || generateRoomCode(), false, false);
+            } else {
+              attemptFastConnect(flow);
+            }
+          }, delay);
+          return;
+        }
+
+        // Hết lượt thử -> thông báo rõ ràng cho người dùng
+        cancelFastConnectFlow();
+        showToast(finalUserMsg, 'error', 4800);
+        setWaitingOrRecoveringStatus();
+      }
+
+      function attemptFastConnect(flow) {
+        if (!flow || flow.token !== state.connectFlowSeq || state.isConnected) return;
+        const code = flow.targetCode;
+
+        if (!isSignalingSocketReady(state.peer)) {
+          state.pendingAutoJoinCode = code;
+          state.pendingIsAutoJoin = flow.isAutoJoin;
+          if (!state.peer || state.peer.destroyed) {
+            initFastPeer(state.myRoomCode || generateRoomCode(), false, false);
+          } else if (state.peer.disconnected) {
+            try { state.peer.reconnect(); } catch (_) {}
+          }
+          return;
+        }
+
+        cleanupFastPeerConn();
+
+        const attemptLabel = flow.attempt > 1 ? ` (lần ${flow.attempt}/${flow.maxAttempts})` : '';
+        setConnectionUI(
+          'connecting',
+          `Đang bắt tay P2P tới ${code}${attemptLabel}...`,
+          'Đang thiết lập đường hầm WebRTC trực tiếp (ICE/DTLS)'
+        );
+
+        try {
+          // PeerJS 1.5.4 quy định SerializationType.None === 'raw' để truyền thẳng ArrayBuffer/string
+          const conn = state.peer.connect(PEER_PREFIX + code, {
+            reliable: true,
+            serialization: 'raw',
+          });
+          if (!conn) {
+            handleOutgoingFailure('connect-null', 'Không thể khởi tạo kênh kết nối tới mã phòng này.');
+            return;
+          }
+          const timeoutMs = HANDSHAKE_TIMEOUTS_MS[Math.min(flow.attempt - 1, HANDSHAKE_TIMEOUTS_MS.length - 1)];
+          attachPeerConnection(conn, timeoutMs);
+        } catch (err) {
+          console.error('peer.connect error:', err);
+          handleOutgoingFailure('connect-throw', 'Không thể tạo kết nối tới mã phòng này.');
+        }
+      }
+
+      function connectToFastRoom(rawInput, isAutoJoin = false) {
         const code = extractRoomCode(rawInput);
         if (!code) {
           showToast('Vui lòng nhập mã phòng 6 ký tự hợp lệ (VD: K7M4P9).', 'warning');
@@ -2063,51 +2520,73 @@
           showToast('Không thể tự kết nối vào chính mã phòng của tab này. Hãy mở tab hoặc thiết bị khác!', 'warning');
           return;
         }
-        if (!state.peer || state.peer.destroyed) {
-          state.pendingAutoJoinCode = code;
-          showToast(`Đang khởi tạo kết nối lại, sẽ tự động ghép đôi tới ${code}...`, 'info');
-          initFastPeer(state.myRoomCode || generateRoomCode(), false);
-          return;
-        }
-        if (!state.peer.open) {
-          state.pendingAutoJoinCode = code;
-          if (state.peer.disconnected) {
-            try { state.peer.reconnect(); } catch (_) {}
-          }
-          showToast(`Đang chờ máy chủ tín hiệu sẵn sàng, sẽ tự động kết nối tới ${code}...`, 'info');
-          return;
-        }
+
         if (state.isConnected) {
           disconnectActiveSession(true);
         } else {
           cleanupFastPeerConn();
         }
 
-        setConnectionUI('connecting', `Đang bắt tay P2P tới ${code}...`, 'Đang thiết lập đường hầm WebRTC trực tiếp (ICE/DTLS)');
+        cancelFastConnectFlow();
+        const token = ++state.connectFlowSeq;
+        const flow = {
+          targetCode: code,
+          attempt: 1,
+          maxAttempts: 3,
+          isAutoJoin: !!isAutoJoin,
+          token,
+        };
+        state.connectFlow = flow;
 
-        try {
-          // PeerJS 1.5.4 quy định SerializationType.None === 'raw' để truyền thẳng ArrayBuffer/string
-          const conn = state.peer.connect(PEER_PREFIX + code, {
-            reliable: true,
-            serialization: 'raw',
-          });
-          attachPeerConnection(conn);
-        } catch (err) {
-          console.error('peer.connect error:', err);
-          showToast('Không thể tạo kết nối tới mã phòng này.', 'error');
-          setConnectionUI('waiting', 'Đang chờ kết nối', `Mã phòng ${state.myRoomCode} đã sẵn sàng`);
+        if (!isSignalingSocketReady(state.peer)) {
+          state.pendingAutoJoinCode = code;
+          state.pendingIsAutoJoin = !!isAutoJoin;
+          setConnectionUI('connecting', `Đang chờ máy chủ tín hiệu để nối tới ${code}...`, 'Sẽ tự động ghép đôi ngay khi sẵn sàng');
+          if (!state.peer || state.peer.destroyed) {
+            initFastPeer(state.myRoomCode || generateRoomCode(), false, false);
+          } else if (state.peer.disconnected) {
+            try { state.peer.reconnect(); } catch (_) {}
+          }
+          return;
         }
+
+        attemptFastConnect(flow);
       }
 
-      /** Gắn sự kiện lên đối tượng PeerJS DataConnection */
-      function attachPeerConnection(conn) {
+      function attachPeerConnection(conn, handshakeMs = 15000) {
         if (state.peerConn && state.peerConn !== conn) {
           cleanupFastPeerConn();
         } else {
           clearFastTimers();
         }
+
         state.peerConn = conn;
-        setConnectionUI('connecting', 'Đang bắt tay P2P...', 'Đang xác thực mã hóa DTLS giữa hai thiết bị');
+        state.peerConnStartedAt = Date.now();
+        state.peerConnHasIceActivity = false;
+
+        // Cài hàng đợi ICE candidate ngay lập tức trước khi setRemoteDescription chạy
+        if (conn.peerConnection) {
+          installIceCandidateQueue(conn.peerConnection);
+          const pc = conn.peerConnection;
+          pc.addEventListener('connectionstatechange', () => {
+            if (state.peerConn !== conn) return;
+            if (pc.connectionState === 'failed') {
+              if (state.isConnected) {
+                cleanupFastPeerConn();
+                handleChannelClosed('Kết nối WebRTC bị ngắt (NAT/mạng thay đổi).');
+              } else if (state.connectFlow) {
+                handleOutgoingFailure('ice-failed', 'Không thể đục lỗ NAT giữa 2 thiết bị. Hãy thử lại, dùng cùng Wi-Fi hoặc tab Thủ công.');
+              } else {
+                cleanupFastPeerConn();
+                setWaitingOrRecoveringStatus();
+              }
+            }
+          });
+        }
+
+        if (!state.connectFlow) {
+          setConnectionUI('connecting', 'Đang bắt tay P2P...', 'Đang xác thực mã hóa DTLS giữa hai thiết bị');
+        }
 
         let opened = false;
         const onOpen = () => {
@@ -2117,14 +2596,17 @@
           handleChannelOpen('fast');
         };
 
-        // Timeout đề phòng NAT/Firewall chặn không mở được sau 20 giây
         state.handshakeTimeout = setTimeout(() => {
           if (!state.isConnected && state.peerConn === conn) {
-            cleanupFastPeerConn();
-            showToast('Kết nối quá thời gian (NAT/Tường lửa chặn). Hãy thử lại, dùng cùng mạng Wi-Fi hoặc chuyển sang tab Thủ công.', 'error');
-            setConnectionUI('waiting', 'Đang chờ kết nối', `Mã phòng ${state.myRoomCode} đã sẵn sàng`);
+            if (state.connectFlow) {
+              handleOutgoingFailure('timeout', 'Kết nối quá thời gian (NAT/Tường lửa chặn). Hãy thử lại, dùng cùng Wi-Fi hoặc chuyển sang tab Thủ công.');
+            } else {
+              cleanupFastPeerConn();
+              showToast('Yêu cầu bắt tay P2P quá thời gian.', 'warning');
+              setWaitingOrRecoveringStatus();
+            }
           }
-        }, 20000);
+        }, handshakeMs);
 
         conn.on('open', onOpen);
         if (conn.open) onOpen();
@@ -2136,6 +2618,10 @@
 
         conn.on('iceStateChanged', (iceState) => {
           if (state.peerConn !== conn) return;
+
+          if (iceState === 'checking' || iceState === 'connected' || iceState === 'completed') {
+            state.peerConnHasIceActivity = true;
+          }
 
           if (iceState === 'connected' || iceState === 'completed') {
             if (state.iceDisconnectTimer) {
@@ -2156,10 +2642,11 @@
             if (state.isConnected) {
               cleanupFastPeerConn();
               handleChannelClosed('Kết nối WebRTC bị ngắt (NAT/mạng thay đổi).');
+            } else if (state.connectFlow) {
+              handleOutgoingFailure('ice-failed', 'Không thể đục lỗ NAT giữa 2 thiết bị. Hãy thử cùng Wi-Fi hoặc tab Thủ công.');
             } else {
               cleanupFastPeerConn();
-              showToast('Không thể đục lỗ NAT giữa 2 thiết bị. Hãy thử cùng Wi-Fi hoặc tab Thủ công.', 'error');
-              setConnectionUI('waiting', 'Đang chờ kết nối', `Mã phòng ${state.myRoomCode} đã sẵn sàng`);
+              setWaitingOrRecoveringStatus();
             }
           }
         });
@@ -2167,8 +2654,15 @@
         conn.on('close', () => {
           if (state.peerConn !== conn) return;
           clearFastTimers();
-          state.peerConn = null;
-          handleChannelClosed('Thiết bị kia đã đóng kết nối.');
+          if (state.isConnected) {
+            state.peerConn = null;
+            handleChannelClosed('Thiết bị kia đã đóng kết nối.');
+          } else if (state.connectFlow) {
+            handleOutgoingFailure('preopen-close', 'Thiết bị kia đã đóng phiên trước khi hoàn tất bắt tay.');
+          } else {
+            state.peerConn = null;
+            setWaitingOrRecoveringStatus();
+          }
         });
 
         conn.on('error', (err) => {
@@ -2176,12 +2670,16 @@
           console.error('DataConnection error:', err);
           clearFastTimers();
           if (!state.isConnected) {
-            cleanupFastPeerConn();
             const msg = err && err.type === 'negotiation-failed'
               ? 'Bắt tay WebRTC thất bại (NAT/Tường lửa chặn). Hãy thử lại hoặc dùng cùng mạng Wi-Fi.'
               : 'Không thể thiết lập kênh truyền dữ liệu P2P.';
-            showToast(msg, 'error');
-            setConnectionUI('waiting', 'Đang chờ kết nối', `Mã phòng ${state.myRoomCode} đã sẵn sàng`);
+            if (state.connectFlow) {
+              handleOutgoingFailure('dc-error', msg);
+            } else {
+              cleanupFastPeerConn();
+              showToast(msg, 'error');
+              setWaitingOrRecoveringStatus();
+            }
           } else {
             showToast('Lỗi kênh truyền dữ liệu P2P.', 'error');
           }
@@ -2212,7 +2710,6 @@
         return JSON.parse(json);
       }
 
-      /** Chờ ICE gathering hoàn tất (ổn định 1.5s sau candidate cuối, tối đa 5 giây để không treo khi Offline) */
       function waitForIceGatheringComplete(pc) {
         return new Promise((resolve) => {
           if (pc.iceGatheringState === 'complete') {
@@ -2280,11 +2777,7 @@
             } else {
               cleanupManualPeer();
               showToast('Kết nối WebRTC thủ công thất bại (kiểm tra lại mã Offer/Answer hoặc tường lửa LAN).', 'error');
-              if (state.peer && !state.peer.destroyed && state.peer.open) {
-                setConnectionUI('waiting', 'Đang chờ kết nối', `Mã phòng ${state.myRoomCode} đã sẵn sàng`);
-              } else {
-                setConnectionUI('init', 'Kết nối thủ công thất bại', 'Hãy tạo lại Offer/Answer mới để thử lại');
-              }
+              setWaitingOrRecoveringStatus();
             }
           }
         };
@@ -2326,6 +2819,7 @@
         try {
           if (state.isConnected) disconnectActiveSession(true);
           else cleanupManualPeer();
+          cancelFastConnectFlow();
 
           els.createManualOfferBtn.disabled = true;
           els.copyManualOfferBtn.disabled = true;
@@ -2346,7 +2840,12 @@
 
           if (state.manualPc !== pc) return;
 
-          const payload = encodeSDP({ t: 'offer', s: pc.localDescription.sdp });
+          const sdp = pc.localDescription.sdp;
+          if (!/a=candidate:/i.test(sdp)) {
+            showToast('Cảnh báo: Không thu thập được ICE candidate. Hãy kiểm tra kết nối mạng LAN/Wi-Fi.', 'warning', 4500);
+          }
+
+          const payload = encodeSDP({ t: 'offer', s: sdp });
           els.manualOfferOut.value = payload;
           els.copyManualOfferBtn.disabled = false;
           setConnectionUI('connecting', 'Đã tạo mã Offer thủ công', 'Gửi mã Offer sang Máy B rồi dán mã Answer vào Bước 2');
@@ -2382,6 +2881,17 @@
           }
           await state.manualPc.setRemoteDescription({ type: 'answer', sdp: data.s });
           setConnectionUI('connecting', 'Đang hoàn tất bắt tay WebRTC...', 'Đang thiết lập kênh truyền trực tiếp...');
+
+          if (state.manualHandshakeTimer) clearTimeout(state.manualHandshakeTimer);
+          const pcRef = state.manualPc;
+          state.manualHandshakeTimer = setTimeout(() => {
+            state.manualHandshakeTimer = null;
+            if (state.manualPc === pcRef && !state.isConnected) {
+              cleanupManualPeer();
+              showToast('Kết nối thủ công quá thời gian. Hãy bấm Làm mới và tạo lại Offer/Answer mới.', 'error');
+              setWaitingOrRecoveringStatus();
+            }
+          }, 15000);
         } catch (err) {
           showToast('Mã Answer sai định dạng hoặc không khớp Offer hiện tại.', 'error');
         }
@@ -2400,6 +2910,7 @@
           }
           if (state.isConnected) disconnectActiveSession(true);
           else cleanupManualPeer();
+          cancelFastConnectFlow();
 
           els.createManualAnswerBtn.disabled = true;
           els.copyManualAnswerBtn.disabled = true;
@@ -2422,7 +2933,12 @@
 
           if (state.manualPc !== pc) return;
 
-          const payload = encodeSDP({ t: 'answer', s: pc.localDescription.sdp });
+          const sdp = pc.localDescription.sdp;
+          if (!/a=candidate:/i.test(sdp)) {
+            showToast('Cảnh báo: Không thu thập được ICE candidate. Hãy kiểm tra kết nối mạng LAN/Wi-Fi.', 'warning', 4500);
+          }
+
+          const payload = encodeSDP({ t: 'answer', s: sdp });
           els.manualAnswerOut.value = payload;
           els.copyManualAnswerBtn.disabled = false;
           setConnectionUI('connecting', 'Đã tạo mã Answer', 'Sao chép mã Answer gửi lại cho Máy A để hoàn tất kết nối');
@@ -2437,11 +2953,26 @@
         }
       }
 
+      function resetManualFlow() {
+        if (state.connectedMode === 'manual') {
+          disconnectActiveSession(true);
+        } else {
+          cleanupManualPeer();
+          if (!state.isConnected) setWaitingOrRecoveringStatus();
+        }
+        els.manualOfferOut.value = '';
+        els.manualAnswerIn.value = '';
+        els.manualOfferIn.value = '';
+        els.manualAnswerOut.value = '';
+        els.copyManualOfferBtn.disabled = true;
+        els.copyManualAnswerBtn.disabled = true;
+        showToast('Đã làm mới phiên bắt tay thủ công.', 'info');
+      }
+
       /* =========================================================================
        * 8. HỆ THỐNG TRUYỀN FILE DUNG LƯỢNG LỚN (CHUNKING 64KB + BACKPRESSURE)
        * ========================================================================= */
 
-      /** Thêm danh sách file vào hàng đợi gửi tuần tự */
       function enqueueFilesToSend(fileList) {
         const files = Array.from(fileList || []).filter((f) => f instanceof File);
         if (!files.length) return;
@@ -2459,7 +2990,7 @@
             size: file.size,
             mime: file.type || 'application/octet-stream',
             direction: 'out',
-            status: 'queued', // queued | active | done | cancelled | error
+            status: 'queued',
             transferred: 0,
             speedBps: 0,
             etaSec: Infinity,
@@ -2475,24 +3006,23 @@
         processSendQueue();
       }
 
-      /** Bộ xử lý hàng đợi gửi từng file một để giữ băng thông ổn định */
       async function processSendQueue() {
         if (state.isSendingFile || !state.isConnected) return;
         if (state.sendQueue.length === 0) return;
 
         state.isSendingFile = true;
 
-        while (state.sendQueue.length > 0 && state.isConnected) {
-          const record = state.sendQueue.shift();
-          if (!record || record.status === 'cancelled') continue;
-
-          await sendSingleFile(record);
+        try {
+          while (state.sendQueue.length > 0 && state.isConnected) {
+            const record = state.sendQueue.shift();
+            if (!record || record.status === 'cancelled') continue;
+            await sendSingleFile(record);
+          }
+        } finally {
+          state.isSendingFile = false;
         }
-
-        state.isSendingFile = false;
       }
 
-      /** Thực thi gửi 1 file với Chunk 64KB và kiểm soát Backpressure */
       async function sendSingleFile(record) {
         const file = record.file;
         record.status = 'active';
@@ -2508,10 +3038,11 @@
           file,
           cancelled: false,
           ackResolver,
+          remoteErrorMsg: '',
+          cancelWaiters: new Set(),
         };
         state.activeOutgoing = outgoingCtx;
 
-        // 1. Gửi gói tin metadata mở đầu
         const started = sendControlJSON({
           type: 'file-start',
           id: record.id,
@@ -2522,6 +3053,7 @@
 
         if (!started) {
           markTransferError(record.id, 'Mất kết nối');
+          record.file = null;
           state.activeOutgoing = null;
           return;
         }
@@ -2533,25 +3065,17 @@
         let offset = 0;
 
         try {
-          // 2. Đọc & bắn từng chunk (mặc định 64KB, tự hạ nếu SCTP maxMessageSize nhỏ hơn)
           while (offset < file.size) {
-            if (outgoingCtx.cancelled || !state.isConnected) {
-              break;
-            }
+            if (outgoingCtx.cancelled || !state.isConnected) break;
 
-            // Kiểm soát luồng (Backpressure) trước khi đẩy chunk mới vào buffer
-            await waitForBufferDrain();
-            if (outgoingCtx.cancelled || !state.isConnected) {
-              break;
-            }
+            await waitForBufferDrain(LOW_WATER_MARK, outgoingCtx);
+            if (outgoingCtx.cancelled || !state.isConnected) break;
 
             const end = Math.min(offset + chunkSize, file.size);
             const slice = file.slice(offset, end);
             const buffer = await slice.arrayBuffer();
 
-            if (outgoingCtx.cancelled || !state.isConnected) {
-              break;
-            }
+            if (outgoingCtx.cancelled || !state.isConnected) break;
 
             const ok = sendBinaryChunk(buffer);
             if (!ok) {
@@ -2562,7 +3086,6 @@
             record.transferred = offset;
             addSessionBytes(buffer.byteLength);
 
-            // Cập nhật tốc độ & thanh tiến trình (throttle 90ms để UI mượt 60fps)
             const now = performance.now();
             const dt = (now - lastUiTime) / 1000;
             if (dt >= 0.09 || offset >= file.size) {
@@ -2578,8 +3101,10 @@
           }
 
           if (outgoingCtx.cancelled) {
-            record.status = 'cancelled';
-            updateFileCardUI(record);
+            if (record.status !== 'error') {
+              record.status = 'cancelled';
+              updateFileCardUI(record);
+            }
             return;
           }
 
@@ -2588,11 +3113,12 @@
             return;
           }
 
-          // Đợi xả sạch bộ đệm trước khi gửi gói kết thúc
           await waitForBufferEmpty(outgoingCtx);
           if (outgoingCtx.cancelled) {
-            record.status = 'cancelled';
-            updateFileCardUI(record);
+            if (record.status !== 'error') {
+              record.status = 'cancelled';
+              updateFileCardUI(record);
+            }
             return;
           }
           if (!state.isConnected) {
@@ -2600,16 +3126,17 @@
             return;
           }
 
-          // 3. Gửi gói tin kết thúc file
           if (!sendControlJSON({ type: 'file-end', id: record.id })) {
             throw new Error('Không thể gửi tín hiệu kết thúc file');
           }
 
-          // Chờ xác nhận ACK từ máy nhận (tối đa 30 giây)
-          const ackOk = await Promise.race([
-            ackPromise,
-            new Promise((resolve) => setTimeout(() => resolve(true), 30000)),
-          ]);
+          // Chờ xác nhận ACK từ máy nhận với timer dọn dẹp sạch sẽ
+          let ackTimerId = null;
+          const ackTimeout = new Promise((resolve) => {
+            ackTimerId = setTimeout(() => resolve('timeout'), 30000);
+          });
+          const ackResult = await Promise.race([ackPromise, ackTimeout]);
+          clearTimeout(ackTimerId);
 
           if (outgoingCtx.cancelled) {
             if (record.status !== 'error') {
@@ -2618,16 +3145,28 @@
             }
             return;
           }
-          if (!state.isConnected || ackOk === false) {
+
+          if (ackResult === 'remote-error') {
+            markTransferError(record.id, outgoingCtx.remoteErrorMsg || 'Lỗi phía máy nhận');
+            showToast(`Máy nhận gặp lỗi khi lưu file ${record.name}: ${outgoingCtx.remoteErrorMsg}`, 'error');
+            return;
+          }
+
+          if (!state.isConnected || ackResult === false) {
             markTransferError(record.id, 'Mất kết nối');
+            return;
+          }
+
+          if (ackResult === 'timeout') {
+            markTransferError(record.id, 'Quá hạn xác nhận nhận');
+            showToast(`Không nhận được xác nhận hoàn tất cho file: ${record.name}`, 'warning');
             return;
           }
 
           record.status = 'done';
           record.transferred = file.size;
           record.etaSec = 0;
-          // Tạo thumbnail preview cục bộ cho ảnh đã gửi
-          if (record.mime.startsWith('image/')) {
+          if (isImageRecord(record.name, record.mime)) {
             record.blobUrl = URL.createObjectURL(file);
           }
           updateFileCardUI(record);
@@ -2635,7 +3174,7 @@
         } catch (err) {
           console.error('Lỗi gửi file:', err);
           if (!outgoingCtx.cancelled) {
-            markTransferError(record.id, 'Lỗi truyền');
+            markTransferError(record.id, 'Lỗi đọc/truyền file');
           }
         } finally {
           record.file = null;
@@ -2644,7 +3183,6 @@
         }
       }
 
-      /** Bắt đầu nhận file khi có gói tin file-start từ máy kia */
       function startReceivingFile(meta) {
         if (state.activeIncoming) {
           state.activeIncoming.cancelled = true;
@@ -2681,7 +3219,6 @@
         updateFileListMeta();
       }
 
-      /** Tiếp nhận từng gói nhị phân (ArrayBuffer hoặc Blob) của file đang nhận */
       function handleIncomingFileChunk(chunk, byteLength) {
         const inc = state.activeIncoming;
         if (!inc || inc.cancelled) return;
@@ -2706,7 +3243,6 @@
         }
       }
 
-      /** Ghép Blob hoàn chỉnh khi nhận gói tin file-end */
       function finishReceivingFile(fileId) {
         const inc = state.activeIncoming;
         if (!inc || inc.id !== fileId || inc.cancelled) return;
@@ -2714,7 +3250,6 @@
         const record = inc.record;
         try {
           const blob = new Blob(inc.chunks, { type: record.mime || 'application/octet-stream' });
-          // Giải phóng mảng chunk gốc ngay sau khi tạo Blob
           inc.chunks = null;
           state.activeIncoming = null;
 
@@ -2724,7 +3259,6 @@
           record.status = 'done';
           record.etaSec = 0;
 
-          // Gửi ACK xác nhận đã nhận trọn vẹn
           sendControlJSON({ type: 'file-ack', id: record.id });
 
           updateFileCardUI(record);
@@ -2732,7 +3266,6 @@
           playSound('file-done');
           showToast(`Đã nhận xong file: ${record.name}`, 'success');
 
-          // Tự động tải xuống nếu người dùng bật công tắc
           if (state.autoDownload) {
             triggerDownload(url, record.name);
           }
@@ -2741,17 +3274,18 @@
           inc.chunks = null;
           state.activeIncoming = null;
           markTransferError(record.id, 'Thiếu bộ nhớ');
+          sendControlJSON({ type: 'file-error', id: record.id, reason: 'Thiếu bộ nhớ trên máy nhận' });
           showToast('Không đủ bộ nhớ trình duyệt để ghép file này.', 'error');
         }
       }
 
-      /** Hủy một tác vụ truyền file từ phía người dùng hiện tại */
       function cancelTransferById(id) {
         const record = state.transfers.get(id);
         if (!record) return;
 
         if (record.status === 'queued') {
           record.status = 'cancelled';
+          record.file = null;
           state.sendQueue = state.sendQueue.filter((item) => item.id !== id);
           updateFileCardUI(record);
           updateFileListMeta();
@@ -2760,6 +3294,9 @@
 
         if (state.activeOutgoing && state.activeOutgoing.id === id) {
           state.activeOutgoing.cancelled = true;
+          if (state.activeOutgoing.cancelWaiters) {
+            for (const fn of state.activeOutgoing.cancelWaiters) fn();
+          }
           if (state.activeOutgoing.ackResolver) state.activeOutgoing.ackResolver(false);
           sendControlJSON({ type: 'file-cancel', id });
           record.status = 'cancelled';
@@ -2779,7 +3316,6 @@
         }
       }
 
-      /** Xử lý khi thiết bị kia hủy truyền file */
       function handleRemoteFileCancel(id) {
         const record = state.transfers.get(id);
         if (state.activeIncoming && state.activeIncoming.id === id) {
@@ -2789,6 +3325,9 @@
         }
         if (state.activeOutgoing && state.activeOutgoing.id === id) {
           state.activeOutgoing.cancelled = true;
+          if (state.activeOutgoing.cancelWaiters) {
+            for (const fn of state.activeOutgoing.cancelWaiters) fn();
+          }
           if (state.activeOutgoing.ackResolver) state.activeOutgoing.ackResolver(false);
         }
         if (record && record.status !== 'done') {
@@ -2806,7 +3345,6 @@
         updateFileCardUI(record);
       }
 
-      /** Kích hoạt tải xuống file từ ObjectURL */
       function triggerDownload(blobUrl, filename) {
         const a = document.createElement('a');
         a.href = blobUrl;
@@ -2817,7 +3355,7 @@
       }
 
       /* =========================================================================
-       * 9. RENDER GIAO DIỆN THẺ FILE & DÒNG THỜI GIAN VĂN BẢN
+       * 9. RENDER GIAO DIỆN THẺ FILE (CẬP NHẬT TẠI CHỖ) & DÒNG THỜI GIAN VĂN BẢN
        * ========================================================================= */
       function updateFileListMeta() {
         const total = state.transfers.size;
@@ -2830,81 +3368,123 @@
 
       function renderFileCard(record) {
         els.emptyFileState.classList.add('hidden');
-        const card = document.createElement('div');
-        card.id = `file-card-${record.id}`;
-        card.className = 'rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-night-950/60 p-3.5 transition-all';
-        els.fileTransferList.prepend(card);
-        updateFileCardUI(record);
-      }
-
-      function updateFileCardUI(record) {
-        const card = document.getElementById(`file-card-${record.id}`);
-        if (!card) return;
-
-        const pct = record.size > 0 ? Math.min(100, Math.round((record.transferred / record.size) * 100)) : (record.status === 'done' ? 100 : 0);
         const dirBadge = record.direction === 'out'
           ? `<span class="rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">Gửi đi</span>`
           : `<span class="rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-600 dark:text-cyan-400">Nhận về</span>`;
 
-        let statusText = '';
-        let barColor = 'from-cyan-500 to-indigo-500';
-        let shimmer = '';
-
-        if (record.status === 'queued') {
-          statusText = 'Đang chờ trong hàng đợi...';
-        } else if (record.status === 'active') {
-          statusText = `${pct}% • ${formatSpeed(record.speedBps)} • Còn ${formatETA(record.etaSec)}`;
-          shimmer = 'progress-shimmer';
-        } else if (record.status === 'done') {
-          statusText = record.direction === 'out' ? 'Đã gửi hoàn tất 100%' : 'Đã nhận hoàn tất 100%';
-          barColor = 'from-emerald-500 to-teal-400';
-        } else if (record.status === 'cancelled') {
-          statusText = 'Đã hủy truyền';
-          barColor = 'from-slate-400 to-slate-500';
-        } else if (record.status === 'error') {
-          statusText = record.errorMsg || 'Truyền thất bại';
-          barColor = 'from-rose-500 to-rose-400';
-        }
-
-        // Nút hành động (Hủy khi đang chạy / Tải xuống khi hoàn tất)
-        let actionHtml = '';
-        if (record.status === 'queued' || record.status === 'active') {
-          actionHtml = `<button type="button" data-cancel-id="${record.id}" class="shrink-0 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors">Hủy</button>`;
-        } else if (record.status === 'done' && record.direction === 'in' && record.blobUrl) {
-          actionHtml = `<button type="button" data-download-id="${record.id}" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Tải xuống</button>`;
-        } else if (record.status === 'done' && record.direction === 'out') {
-          actionHtml = `<span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-emerald-500"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Xong</span>`;
-        }
-
-        // Xem trước ảnh thu nhỏ nếu là file ảnh đã hoàn tất
-        let thumbHtml = getFileIconHTML(record.name, record.mime);
-        if (record.status === 'done' && record.blobUrl && record.mime.startsWith('image/')) {
-          thumbHtml = `<button type="button" data-preview-id="${record.id}" title="Bấm để phóng to ảnh" class="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-black/20 hover:ring-2 hover:ring-cyan-500 transition-all"><img src="${record.blobUrl}" alt="" class="h-full w-full object-cover" /></button>`;
-        }
-
+        const card = document.createElement('div');
+        card.id = `file-card-${record.id}`;
+        card.dataset.status = '';
+        card.dataset.hasThumb = '0';
+        card.className = 'rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/75 dark:bg-night-950/65 p-3.5 transition-all';
         card.innerHTML = `
           <div class="flex items-center gap-3">
-            ${thumbHtml}
+            <div class="js-thumb-slot shrink-0">${getFileIconHTML(record.name, record.mime)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 ${dirBadge}
                 <p class="truncate text-sm font-bold text-slate-800 dark:text-slate-100" title="${escapeHTML(record.name)}">${escapeHTML(record.name)}</p>
               </div>
               <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                <span>${formatBytes(record.transferred)} / ${formatBytes(record.size)}</span>
+                <span class="js-bytes">0 B / ${formatBytes(record.size)}</span>
                 <span>•</span>
-                <span class="${record.status === 'error' ? 'text-rose-500 font-semibold' : record.status === 'done' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}">${statusText}</span>
+                <span class="js-status">Đang chờ...</span>
               </div>
             </div>
-            ${actionHtml}
+            <div class="js-action-slot shrink-0"></div>
           </div>
           <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-            <div class="relative h-full rounded-full bg-gradient-to-r ${barColor} ${shimmer} transition-all duration-150" style="width: ${pct}%"></div>
+            <div class="js-bar relative h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all duration-150" style="width: 0%"></div>
           </div>
         `;
+        els.fileTransferList.prepend(card);
+        updateFileCardUI(record);
       }
 
-      /** Thêm đoạn văn bản vào dòng thời gian (Feed) */
+      /** Cập nhật tiến trình tại chỗ, không ghi đè toàn bộ card.innerHTML để nút Hủy luôn bấm được mượt mà */
+      function updateFileCardUI(record) {
+        const card = document.getElementById(`file-card-${record.id}`);
+        if (!card) return;
+
+        const pct = record.size > 0
+          ? Math.min(100, Math.round((record.transferred / record.size) * 100))
+          : (record.status === 'done' ? 100 : 0);
+
+        let statusText = '';
+        if (record.status === 'queued') {
+          statusText = 'Đang chờ trong hàng đợi...';
+        } else if (record.status === 'active') {
+          statusText = `${pct}% • ${formatSpeed(record.speedBps)} • Còn ${formatETA(record.etaSec)}`;
+        } else if (record.status === 'done') {
+          statusText = record.direction === 'out' ? 'Đã gửi hoàn tất 100%' : 'Đã nhận hoàn tất 100%';
+        } else if (record.status === 'cancelled') {
+          statusText = 'Đã hủy truyền';
+        } else if (record.status === 'error') {
+          statusText = record.errorMsg || 'Truyền thất bại';
+        }
+
+        const bytesEl = card.querySelector('.js-bytes');
+        const statusEl = card.querySelector('.js-status');
+        const barEl = card.querySelector('.js-bar');
+
+        if (bytesEl) bytesEl.textContent = `${formatBytes(record.transferred)} / ${formatBytes(record.size)}`;
+        if (statusEl) statusEl.textContent = statusText;
+        if (barEl) barEl.style.width = `${pct}%`;
+
+        const canShowThumb = record.status === 'done' && record.blobUrl && isImageRecord(record.name, record.mime);
+        const thumbFlag = canShowThumb ? '1' : '0';
+
+        // Chỉ cập nhật nút hành động / màu sắc / thumbnail khi status thực sự đổi
+        if (card.dataset.status !== record.status || card.dataset.hasThumb !== thumbFlag) {
+          card.dataset.status = record.status;
+          card.dataset.hasThumb = thumbFlag;
+
+          if (statusEl) {
+            statusEl.className = 'js-status';
+            if (record.status === 'error') {
+              statusEl.classList.add('text-rose-500', 'font-semibold');
+            } else if (record.status === 'done') {
+              statusEl.classList.add('text-emerald-600', 'dark:text-emerald-400', 'font-semibold');
+            }
+          }
+
+          if (barEl) {
+            let barColor = 'from-cyan-500 to-indigo-500';
+            let shimmer = '';
+            if (record.status === 'active') {
+              shimmer = 'progress-shimmer';
+            } else if (record.status === 'done') {
+              barColor = 'from-emerald-500 to-teal-400';
+            } else if (record.status === 'cancelled') {
+              barColor = 'from-slate-400 to-slate-500';
+            } else if (record.status === 'error') {
+              barColor = 'from-rose-500 to-rose-400';
+            }
+            barEl.className = `js-bar relative h-full rounded-full bg-gradient-to-r ${barColor} ${shimmer} transition-all duration-150`;
+          }
+
+          const actionSlot = card.querySelector('.js-action-slot');
+          if (actionSlot) {
+            let actionHtml = '';
+            if (record.status === 'queued' || record.status === 'active') {
+              actionHtml = `<button type="button" data-cancel-id="${record.id}" class="shrink-0 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors">Hủy</button>`;
+            } else if (record.status === 'done' && record.direction === 'in' && record.blobUrl) {
+              actionHtml = `<button type="button" data-download-id="${record.id}" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Tải xuống</button>`;
+            } else if (record.status === 'done' && record.direction === 'out') {
+              actionHtml = `<span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-emerald-500"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Xong</span>`;
+            }
+            actionSlot.innerHTML = actionHtml;
+          }
+
+          if (canShowThumb) {
+            const thumbSlot = card.querySelector('.js-thumb-slot');
+            if (thumbSlot) {
+              thumbSlot.innerHTML = `<button type="button" data-preview-id="${record.id}" title="Bấm để phóng to ảnh" class="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-black/20 hover:ring-2 hover:ring-cyan-500 transition-all"><img src="${record.blobUrl}" alt="" class="h-full w-full object-cover" /></button>`;
+            }
+          }
+        }
+      }
+
       function addTextMessageToFeed({ id, text, direction, sender, ts }) {
         els.emptyTextState.classList.add('hidden');
         els.clearTextFeedBtn.classList.remove('hidden');
@@ -2958,8 +3538,8 @@
         els.textFeed.scrollTop = els.textFeed.scrollHeight;
       }
 
-      /** Gửi văn bản đi qua P2P (tự động chia nhỏ nếu quá dài để tránh vượt maxMessageSize DataChannel) */
       async function sendTextDrop() {
+        if (state.isSendingText) return;
         const text = els.textInput.value.trim();
         if (!text) return;
 
@@ -2968,30 +3548,40 @@
           return;
         }
 
+        state.isSendingText = true;
+        els.sendTextBtn.disabled = true;
+        els.textInput.value = '';
+
         const id = uid();
         const ts = Date.now();
         const byteSize = new Blob([text]).size;
+        const singlePacketLimit = Math.min(32000, Math.floor(getSafeChunkSize() * 0.75));
+        const partCharSize = Math.max(4000, Math.floor(getSafeChunkSize() / 4));
         let sent = false;
 
-        if (byteSize <= 48000) {
-          sent = sendControlJSON({ type: 'text', id, text, ts });
-        } else {
-          const partSize = 16000;
-          const total = Math.ceil(text.length / partSize);
-          sent = true;
-          for (let index = 0; index < total; index++) {
-            await waitForBufferDrain();
-            if (!state.isConnected) {
-              sent = false;
-              break;
-            }
-            const part = text.slice(index * partSize, (index + 1) * partSize);
-            const ok = sendControlJSON({ type: 'text-part', id, index, total, part, ts });
-            if (!ok) {
-              sent = false;
-              break;
+        try {
+          if (byteSize <= singlePacketLimit) {
+            sent = sendControlJSON({ type: 'text', id, text, ts });
+          } else {
+            const total = Math.ceil(text.length / partCharSize);
+            sent = true;
+            for (let index = 0; index < total; index++) {
+              await waitForBufferDrain();
+              if (!state.isConnected) {
+                sent = false;
+                break;
+              }
+              const part = text.slice(index * partCharSize, (index + 1) * partCharSize);
+              const ok = sendControlJSON({ type: 'text-part', id, index, total, part, ts });
+              if (!ok) {
+                sent = false;
+                break;
+              }
             }
           }
+        } finally {
+          state.isSendingText = false;
+          els.sendTextBtn.disabled = false;
         }
 
         if (sent) {
@@ -3003,17 +3593,18 @@
             ts,
           });
           addSessionBytes(byteSize);
-          els.textInput.value = '';
           els.textInput.focus();
         } else {
+          if (!els.textInput.value) els.textInput.value = text;
           showToast('Không thể gửi văn bản. Kênh P2P chưa sẵn sàng.', 'error');
         }
       }
 
       /* =========================================================================
-       * 10. QUÉT MÃ QR TRỰC TIẾP BẰNG CAMERA (jsQR + getUserMedia)
+       * 10. QUÉT MÃ QR TRỰC TIẾP BẰNG CAMERA & XỬ LÝ THƯ MỤC KÉO THẢ
        * ========================================================================= */
       async function openQrScanner() {
+        if (state.qrScannerOpen) return;
         state.qrScannerOpen = true;
         els.qrScannerModal.classList.remove('hidden');
         els.qrScannerModal.classList.add('flex');
@@ -3025,7 +3616,6 @@
           return;
         }
 
-        // Đảm bảo thư viện jsQR đã nạp xong (có fallback unpkg)
         const jsQrReady = await loadScriptWithFallbacks(
           'jsqr',
           LIB_CDNS.jsqr,
@@ -3054,6 +3644,7 @@
             closeQrScanner();
             return;
           }
+          state.qrLastScanTs = 0;
           scanQrLoop();
         } catch (err) {
           if (!state.qrScannerOpen) return;
@@ -3074,22 +3665,27 @@
         els.qrCameraError.classList.add('flex');
       }
 
-      function scanQrLoop() {
+      function scanQrLoop(nowTs = 0) {
         if (!state.qrScannerOpen || !state.qrStream) return;
         const video = els.qrVideo;
         const canvas = els.qrCanvas;
 
         if (
+          nowTs - state.qrLastScanTs >= 110 &&
           video.readyState === video.HAVE_ENOUGH_DATA &&
           video.videoWidth > 0 &&
           video.videoHeight > 0 &&
           typeof window.jsQR === 'function'
         ) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
+          state.qrLastScanTs = nowTs;
+          const scale = Math.min(1, 640 / video.videoWidth);
+          const w = Math.max(1, Math.round(video.videoWidth * scale));
+          const h = Math.max(1, Math.round(video.videoHeight * scale));
+          canvas.width = w;
+          canvas.height = h;
           const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(video, 0, 0, w, h);
+          const imageData = ctx.getImageData(0, 0, w, h);
           const codeResult = window.jsQR(imageData.data, imageData.width, imageData.height, {
             inversionAttempts: 'attemptBoth',
           });
@@ -3123,25 +3719,84 @@
         els.qrScannerModal.classList.remove('flex');
       }
 
+      async function collectDroppedFiles(dataTransfer) {
+        if (!dataTransfer) return [];
+        const items = dataTransfer.items ? Array.from(dataTransfer.items) : [];
+        const hasEntries = items.length > 0 && typeof items[0].webkitGetAsEntry === 'function';
+
+        if (!hasEntries) {
+          return Array.from(dataTransfer.files || []).filter((f) => f instanceof File && f.size >= 0);
+        }
+
+        const collected = [];
+        let skippedDirs = 0;
+
+        const readEntry = (entry) => new Promise((resolve) => {
+          if (!entry) return resolve();
+          if (entry.isFile) {
+            entry.file((f) => {
+              collected.push(f);
+              resolve();
+            }, () => resolve());
+          } else if (entry.isDirectory) {
+            const reader = entry.createReader();
+            const readBatch = () => {
+              reader.readEntries(async (entries) => {
+                if (!entries || entries.length === 0) {
+                  resolve();
+                  return;
+                }
+                for (const sub of entries) {
+                  if (collected.length >= 200) break;
+                  await readEntry(sub);
+                }
+                readBatch();
+              }, () => {
+                skippedDirs++;
+                resolve();
+              });
+            };
+            readBatch();
+          } else {
+            resolve();
+          }
+        });
+
+        for (const item of items) {
+          if (item.kind === 'file') {
+            const entry = item.webkitGetAsEntry();
+            if (entry) {
+              await readEntry(entry);
+            } else {
+              const f = item.getAsFile();
+              if (f) collected.push(f);
+            }
+          }
+        }
+
+        if (skippedDirs > 0) {
+          showToast('Một số thư mục không thể đọc trực tiếp bởi trình duyệt.', 'warning');
+        }
+        return collected;
+      }
+
       /* =========================================================================
        * 11. GẮN SỰ KIỆN TƯƠNG TÁC GIAO DIỆN
        * ========================================================================= */
       function bindEvents() {
-        // --- Đổi giao diện Sáng / Tối ---
         els.themeToggleBtn.addEventListener('click', () => {
           const isDark = document.documentElement.classList.toggle('dark');
           try { localStorage.setItem('p2pdrop_theme', isDark ? 'dark' : 'light'); } catch (_) {}
         });
 
-        // --- Bật / tắt âm thanh ---
         els.soundToggleBtn.addEventListener('click', () => {
           state.soundEnabled = !state.soundEnabled;
           els.soundOnIcon.classList.toggle('hidden', !state.soundEnabled);
           els.soundOffIcon.classList.toggle('hidden', state.soundEnabled);
+          try { localStorage.setItem('p2pdrop_sound', state.soundEnabled ? '1' : '0'); } catch (_) {}
           showToast(state.soundEnabled ? 'Đã bật âm thanh thông báo' : 'Đã tắt âm thanh thông báo', 'info');
         });
 
-        // --- Đổi tên thiết bị ---
         els.editDeviceBtn.addEventListener('click', () => {
           els.deviceNameInput.value = state.myDeviceName;
           els.renameModal.classList.remove('hidden');
@@ -3174,10 +3829,20 @@
           if (e.key === 'Escape') closeRename();
         });
 
-        // --- Ngắt kết nối ---
+        // Hành động thanh trạng thái
         els.disconnectBtn.addEventListener('click', () => disconnectActiveSession(false));
+        els.cancelConnectBtn.addEventListener('click', () => {
+          cancelFastConnectFlow();
+          cleanupFastPeerConn();
+          cleanupManualPeer();
+          setWaitingOrRecoveringStatus();
+          showToast('Đã hủy phiên kết nối đang chờ.', 'info');
+        });
+        els.retrySignalingBtn.addEventListener('click', () => {
+          initFastPeer(state.myRoomCode || generateRoomCode(), false, false);
+        });
 
-        // --- Chuyển tab Chế độ Nhanh / Thủ công ---
+        // Chuyển tab Chế độ Nhanh / Thủ công
         els.tabFastBtn.addEventListener('click', () => {
           state.activeMode = 'fast';
           els.fastModePanel.classList.remove('hidden');
@@ -3193,14 +3858,30 @@
           els.tabFastBtn.className = 'rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
         });
 
-        // --- Nút Chế độ Nhanh ---
+        // Tạo mã phòng mới (hủy auto-join cũ & dọn ?join= khỏi URL)
         els.regenRoomBtn.addEventListener('click', () => {
+          cancelFastConnectFlow();
+          state.pendingAutoJoinCode = null;
+          state.pendingIsAutoJoin = false;
+          try {
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('join')) {
+              url.searchParams.delete('join');
+              window.history.replaceState({}, '', url.toString());
+            }
+          } catch (_) {}
           disconnectActiveSession(true);
-          initFastPeer(generateRoomCode(), false);
+          initFastPeer(generateRoomCode(), false, false);
           showToast(`Đã tạo mã phòng mới: ${state.myRoomCode}`, 'info');
         });
 
-        // Chuyển đổi nội dung QR: Mã phòng | Link mời
+        // Bấm vào khung mã 6 ký tự để copy nhanh
+        els.roomCodeBoxBtn.addEventListener('click', async () => {
+          if (!state.myRoomCode || state.myRoomCode === '------') return;
+          const ok = await copyToClipboard(state.myRoomCode);
+          showToast(ok ? `Đã sao chép mã phòng: ${state.myRoomCode}` : 'Không thể sao chép tự động.', ok ? 'success' : 'warning');
+        });
+
         els.qrModeCodeBtn.addEventListener('click', () => {
           state.qrPayloadMode = 'code';
           renderQRCode(state.myRoomCode);
@@ -3218,7 +3899,6 @@
           }
         });
 
-        // Phóng to mã QR toàn màn hình trên nền trắng
         els.qrZoomTriggerBtn.addEventListener('click', openQrZoomModal);
         els.closeQrZoomBtn.addEventListener('click', closeQrZoomModal);
         els.closeQrZoomFooterBtn.addEventListener('click', closeQrZoomModal);
@@ -3243,12 +3923,22 @@
           );
         });
 
-        els.connectFastBtn.addEventListener('click', () => connectToFastRoom(els.remoteCodeInput.value));
-        els.remoteCodeInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') connectToFastRoom(els.remoteCodeInput.value);
+        // Tự động trích xuất mã 6 ký tự khi dán link mời vào ô nhập
+        els.remoteCodeInput.addEventListener('paste', (e) => {
+          const pasted = e.clipboardData && e.clipboardData.getData('text');
+          const extracted = extractRoomCode(pasted);
+          if (extracted && pasted && pasted.trim().length > extracted.length) {
+            e.preventDefault();
+            els.remoteCodeInput.value = extracted;
+          }
         });
 
-        // --- Quét QR ---
+        els.connectFastBtn.addEventListener('click', () => connectToFastRoom(els.remoteCodeInput.value, false));
+        els.remoteCodeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') connectToFastRoom(els.remoteCodeInput.value, false);
+        });
+
+        // Quét QR
         els.openQrScannerBtn.addEventListener('click', openQrScanner);
         els.closeQrModalBtn.addEventListener('click', closeQrScanner);
         els.cancelQrBtn.addEventListener('click', closeQrScanner);
@@ -3256,7 +3946,7 @@
           if (e.target === els.qrScannerModal) closeQrScanner();
         });
 
-        // --- Nút Chế độ Thủ Công ---
+        // Chế độ Thủ công
         els.manualRoleOfferBtn.addEventListener('click', () => {
           els.manualOfferFlow.classList.remove('hidden');
           els.manualAnswerFlow.classList.add('hidden');
@@ -3269,6 +3959,7 @@
           els.manualRoleAnswerBtn.className = 'rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 transition-colors';
           els.manualRoleOfferBtn.className = 'rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 transition-colors';
         });
+        els.resetManualBtn.addEventListener('click', resetManualFlow);
 
         els.createManualOfferBtn.addEventListener('click', createManualOffer);
         els.applyManualAnswerBtn.addEventListener('click', applyManualAnswer);
@@ -3283,15 +3974,35 @@
           showToast(ok ? 'Đã sao chép mã Answer!' : 'Không thể sao chép.', ok ? 'success' : 'warning');
         });
 
-        // --- Chọn & Kéo thả File ---
+        // Chọn & Kéo thả File
         els.autoDownloadToggle.addEventListener('change', (e) => {
           state.autoDownload = e.target.checked;
+          try { localStorage.setItem('p2pdrop_autodownload', state.autoDownload ? '1' : '0'); } catch (_) {}
         });
 
-        els.fileDropzone.addEventListener('click', () => els.fileInput.click());
+        const promptConnectForDropzone = () => {
+          showToast('Hãy kết nối hai thiết bị trước khi gửi file.', 'warning');
+          if (state.activeMode !== 'fast') {
+            els.tabFastBtn.click();
+          }
+          els.remoteCodeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          els.remoteCodeInput.focus();
+        };
+
+        els.fileDropzone.addEventListener('click', () => {
+          if (!state.isConnected) {
+            promptConnectForDropzone();
+            return;
+          }
+          els.fileInput.click();
+        });
         els.fileDropzone.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
+            if (!state.isConnected) {
+              promptConnectForDropzone();
+              return;
+            }
             els.fileInput.click();
           }
         });
@@ -3300,7 +4011,12 @@
           els.fileInput.value = '';
         });
 
-        // Kéo thả toàn trang kèm overlay nổi bật
+        const resetDropOverlay = () => {
+          state.dragDepth = 0;
+          els.globalDropOverlay.classList.add('hidden');
+          els.globalDropOverlay.classList.remove('flex');
+        };
+
         window.addEventListener('dragenter', (e) => {
           if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
             e.preventDefault();
@@ -3318,19 +4034,21 @@
           if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
             e.preventDefault();
             state.dragDepth = Math.max(0, state.dragDepth - 1);
-            if (state.dragDepth === 0) {
-              els.globalDropOverlay.classList.add('hidden');
-              els.globalDropOverlay.classList.remove('flex');
+            if (state.dragDepth === 0 || e.relatedTarget === null) {
+              resetDropOverlay();
             }
           }
         });
-        window.addEventListener('drop', (e) => {
+        window.addEventListener('dragend', resetDropOverlay);
+        window.addEventListener('blur', resetDropOverlay);
+        window.addEventListener('drop', async (e) => {
           e.preventDefault();
-          state.dragDepth = 0;
-          els.globalDropOverlay.classList.add('hidden');
-          els.globalDropOverlay.classList.remove('flex');
-          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-            enqueueFilesToSend(e.dataTransfer.files);
+          resetDropOverlay();
+          if (e.dataTransfer) {
+            const files = await collectDroppedFiles(e.dataTransfer);
+            if (files.length > 0) {
+              enqueueFilesToSend(files);
+            }
           }
         });
 
@@ -3361,7 +4079,6 @@
           }
         });
 
-        // Ủy quyền click cho các nút Hủy, Tải xuống, Xem ảnh trong danh sách file
         els.fileTransferList.addEventListener('click', (e) => {
           const cancelBtn = e.target.closest('[data-cancel-id]');
           if (cancelBtn) {
@@ -3386,7 +4103,6 @@
           }
         });
 
-        // Dọn danh sách file đã xong
         els.clearCompletedFilesBtn.addEventListener('click', () => {
           for (const [id, rec] of state.transfers.entries()) {
             if (['done', 'cancelled', 'error'].includes(rec.status)) {
@@ -3401,7 +4117,7 @@
           updateFileListMeta();
         });
 
-        // --- Bắn văn bản ---
+        // Bắn văn bản
         els.sendTextBtn.addEventListener('click', sendTextDrop);
         els.textInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
@@ -3436,7 +4152,7 @@
           els.clearTextFeedBtn.classList.add('hidden');
         });
 
-        // --- Lightbox đóng ảnh ---
+        // Lightbox & phím Esc
         const closeLightbox = () => {
           els.imageLightbox.classList.add('hidden');
           els.imageLightbox.classList.remove('flex');
@@ -3448,6 +4164,7 @@
         });
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
+            resetDropOverlay();
             closeLightbox();
             closeQrScanner();
             closeQrZoomModal();
@@ -3455,10 +4172,30 @@
           }
         });
 
+        // Tự động phục hồi signaling khi thiết bị có mạng lại hoặc mở lại tab
+        window.addEventListener('online', () => {
+          if (!state.isConnected && !isSignalingSocketReady(state.peer)) {
+            initFastPeer(state.myRoomCode || generateRoomCode(), false, false);
+          }
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && !state.isConnected && !isSignalingSocketReady(state.peer)) {
+            if (state.peer && !state.peer.destroyed && state.peer.disconnected) {
+              try { state.peer.reconnect(); } catch (_) {
+                initFastPeer(state.myRoomCode || generateRoomCode(), false, false);
+              }
+            } else if (!state.peer || state.peer.destroyed) {
+              initFastPeer(state.myRoomCode || generateRoomCode(), false, false);
+            }
+          }
+        });
+
         window.addEventListener('beforeunload', () => {
           if (state.isConnected) {
             sendControlJSON({ type: 'bye' });
           }
+          clearSignalingTimers();
+          cancelFastConnectFlow();
           cleanupFastPeerConn();
           cleanupManualPeer();
           if (state.peer) {
@@ -3472,15 +4209,24 @@
        * 12. KHỞI CHẠY ỨNG DỤNG KHI TẢI TRANG
        * ========================================================================= */
       function bootstrap() {
-        // Khôi phục giao diện Sáng / Tối (mặc định Tối)
         try {
           const savedTheme = localStorage.getItem('p2pdrop_theme');
           if (savedTheme === 'light') {
             document.documentElement.classList.remove('dark');
           }
+          const savedSound = localStorage.getItem('p2pdrop_sound');
+          if (savedSound === '0') {
+            state.soundEnabled = false;
+            els.soundOnIcon.classList.add('hidden');
+            els.soundOffIcon.classList.remove('hidden');
+          }
+          const savedAutoDl = localStorage.getItem('p2pdrop_autodownload');
+          if (savedAutoDl === '0') {
+            state.autoDownload = false;
+            els.autoDownloadToggle.checked = false;
+          }
         } catch (_) {}
 
-        // Khôi phục hoặc tự nhận diện tên thiết bị
         try {
           state.myDeviceName = localStorage.getItem('p2pdrop_device_name') || detectDefaultDeviceName();
         } catch (_) {
@@ -3488,7 +4234,6 @@
         }
         els.myDeviceNameLabel.textContent = state.myDeviceName;
 
-        // Kiểm tra tham số ?join=CODE trên URL
         try {
           const params = new URLSearchParams(window.location.search);
           const joinParam = params.get('join');
@@ -3496,6 +4241,7 @@
             const cleanCode = extractRoomCode(joinParam);
             if (cleanCode) {
               state.pendingAutoJoinCode = cleanCode;
+              state.pendingIsAutoJoin = true;
               els.remoteCodeInput.value = cleanCode;
             }
           }
@@ -3503,9 +4249,8 @@
 
         bindEvents();
 
-        // Nạp song song thư viện qrcode-generator@1.4.4 và khởi tạo phòng PeerJS
         ensureQrLibraryLoaded(false);
-        initFastPeer(null, true);
+        initFastPeer(null, true, false);
       }
 
       window.addEventListener('DOMContentLoaded', bootstrap);
