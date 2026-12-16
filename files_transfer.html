@@ -2,7 +2,10 @@
 <html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Files Transfer</title>
 
   <!-- Preconnect tới Google Fonts, CDN & PeerJS Signaling Server để giảm độ trễ khởi tạo -->
@@ -87,13 +90,45 @@
       animation: scanLine 2.2s ease-in-out infinite;
     }
 
+    /* Tối ưu cảm ứng trên thiết bị di động */
+    html {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    button, a, [role="button"], label, summary {
+      touch-action: manipulation;
+    }
+    .pb-safe-nav {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .pb-safe-sheet {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+    .toast-safe-bottom {
+      bottom: calc(5.1rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 1024px) {
+      .toast-safe-bottom {
+        bottom: 1rem;
+      }
+    }
+
     /* Hiệu ứng mở modal & toast mượt mà */
     @keyframes modalScaleIn {
       0% { opacity: 0; transform: scale(0.96) translateY(6px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
+    @keyframes sheetSlideUp {
+      0% { opacity: 0; transform: translateY(28px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
     .modal-animate {
-      animation: modalScaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: sheetSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @media (min-width: 640px) {
+      .modal-animate {
+        animation: modalScaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
     }
 
     @keyframes toastSlideIn {
@@ -132,7 +167,7 @@
   </style>
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-night-950 dark:text-slate-100 ambient-backdrop font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-900 dark:selection:text-cyan-200 flex flex-col">
+<body class="min-h-[100dvh] bg-slate-50 text-slate-900 dark:bg-night-950 dark:text-slate-100 ambient-backdrop font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-900 dark:selection:text-cyan-200 flex flex-col">
 
   <!-- ==================== OVERLAY KÉO THẢ FILE TOÀN TRANG ==================== -->
   <div id="globalDropOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 dark:bg-night-950/85 backdrop-blur-md p-6 transition-opacity">
@@ -148,9 +183,12 @@
   </div>
 
   <!-- ==================== MODAL QUÉT MÃ QR BẰNG CAMERA ==================== -->
-  <div id="qrScannerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="modal-animate w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-night-900 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-5 py-4">
+  <div id="qrScannerModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="modal-animate w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-night-900 shadow-2xl">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+      </div>
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-5 py-3.5 sm:py-4">
         <div class="flex items-center gap-2.5">
           <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -163,7 +201,7 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Hướng camera vào mã QR trên thiết bị kia</p>
           </div>
         </div>
-        <button id="closeQrModalBtn" type="button" class="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Đóng">
+        <button id="closeQrModalBtn" type="button" class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all" aria-label="Đóng">
           <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -194,31 +232,34 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between px-5 py-3.5 bg-slate-50 dark:bg-night-800/60">
+      <div class="flex items-center justify-between px-5 py-3.5 pb-safe-sheet sm:pb-3.5 bg-slate-50 dark:bg-night-800/60">
         <span class="text-xs text-slate-500 dark:text-slate-400">Tự động nhận diện mã phòng & link mời</span>
-        <button id="cancelQrBtn" type="button" class="rounded-xl bg-slate-200 dark:bg-slate-700 px-4 py-2 text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">Đóng camera</button>
+        <button id="cancelQrBtn" type="button" class="min-h-[40px] rounded-xl bg-slate-200 dark:bg-slate-700 px-4 py-2 text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 active:scale-95 transition-all">Đóng camera</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL XEM TRƯỚC ẢNH PHÓNG TO ==================== -->
-  <div id="imageLightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-    <div class="modal-animate relative max-h-[90vh] max-w-4xl flex flex-col items-center">
-      <button id="closeLightboxBtn" type="button" class="absolute -top-12 right-0 rounded-xl bg-white/10 px-3 py-1.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">Đóng (Esc)</button>
-      <img id="lightboxImg" src="" alt="Xem trước ảnh" class="max-h-[82vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10" />
-      <p id="lightboxCaption" class="mt-3 text-xs font-mono text-slate-300 truncate max-w-md"></p>
+  <div id="imageLightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <button id="closeLightboxBtn" type="button" class="fixed top-[max(1rem,env(safe-area-inset-top))] right-4 z-10 min-h-[44px] rounded-xl bg-white/15 backdrop-blur-md px-4 py-2 text-sm font-semibold text-white hover:bg-white/25 active:scale-95 transition-all">Đóng (Esc)</button>
+    <div class="modal-animate relative max-h-[88dvh] max-w-4xl flex flex-col items-center">
+      <img id="lightboxImg" src="" alt="Xem trước ảnh" class="max-h-[78dvh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10" />
+      <p id="lightboxCaption" class="mt-3 text-xs font-mono text-slate-300 truncate max-w-[88vw] sm:max-w-md"></p>
     </div>
   </div>
 
   <!-- ==================== MODAL PHÓNG TO MÃ QR TRÊN NỀN TRẮNG ==================== -->
-  <div id="qrZoomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 dark:bg-black/80 backdrop-blur-md p-4">
-    <div class="modal-animate w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 text-center text-slate-900 shadow-2xl">
+  <div id="qrZoomModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/75 dark:bg-black/80 backdrop-blur-md p-0 sm:p-4">
+    <div class="modal-animate w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 bg-white px-5 pt-3 sm:p-6 pb-safe-sheet sm:pb-6 text-center text-slate-900 shadow-2xl">
+      <div class="sm:hidden flex justify-center pb-2.5">
+        <span class="h-1 w-10 rounded-full bg-slate-300"></span>
+      </div>
       <div class="flex items-center justify-between mb-4">
         <div class="text-left">
           <h3 class="text-base font-extrabold text-slate-900">Quét mã QR kết nối P2P</h3>
           <p class="text-xs text-slate-500">Nền trắng tương phản chuẩn ISO/IEC 18004</p>
         </div>
-        <button id="closeQrZoomBtn" type="button" class="rounded-xl bg-slate-100 p-2 text-slate-600 hover:bg-slate-200 transition-colors" aria-label="Đóng phóng to QR">
+        <button id="closeQrZoomBtn" type="button" class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all" aria-label="Đóng phóng to QR">
           <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -237,27 +278,30 @@
         <p id="qrZoomPayload" class="text-[11px] font-mono text-slate-500 break-all px-2"></p>
       </div>
 
-      <button id="closeQrZoomFooterBtn" type="button" class="mt-5 w-full rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors">
+      <button id="closeQrZoomFooterBtn" type="button" class="mt-5 w-full min-h-[44px] rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white hover:bg-slate-800 active:scale-[0.98] transition-all">
         Đóng (Esc)
       </button>
     </div>
   </div>
 
   <!-- ==================== MODAL ĐỔI TÊN THIẾT BỊ ==================== -->
-  <div id="renameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="modal-animate w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-900 p-6 shadow-2xl">
+  <div id="renameModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
+    <div class="modal-animate w-full max-w-sm rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-900 px-6 pt-3 sm:p-6 pb-safe-sheet sm:pb-6 shadow-2xl">
+      <div class="sm:hidden flex justify-center pb-3">
+        <span class="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+      </div>
       <h3 class="text-lg font-bold">Đổi tên thiết bị</h3>
       <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Tên này sẽ hiển thị trên màn hình thiết bị đang kết nối với bạn.</p>
-      <input id="deviceNameInput" type="text" maxlength="36" placeholder="VD: Laptop của Minh" class="mt-4 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 text-sm font-medium focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25" />
+      <input id="deviceNameInput" type="text" maxlength="36" enterkeyhint="done" placeholder="VD: Laptop của Minh" class="mt-4 w-full min-h-[46px] sm:min-h-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 text-base sm:text-sm font-medium focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25" />
       <div class="mt-5 flex justify-end gap-2">
-        <button id="cancelRenameBtn" type="button" class="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Hủy</button>
-        <button id="saveRenameBtn" type="button" class="rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-cyan-500/20 hover:opacity-95 transition-opacity">Lưu tên</button>
+        <button id="cancelRenameBtn" type="button" class="min-h-[44px] sm:min-h-0 rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all">Hủy</button>
+        <button id="saveRenameBtn" type="button" class="min-h-[44px] sm:min-h-0 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-cyan-500/20 hover:opacity-95 active:scale-95 transition-all">Lưu tên</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== TOAST THÔNG BÁO ==================== -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm sm:w-full"></div>
+  <div id="toastContainer" class="fixed right-4 left-4 sm:left-auto z-50 toast-safe-bottom flex flex-col gap-2 pointer-events-none max-w-sm sm:w-full"></div>
 
   <!-- ==================== THANH ĐIỀU HƯỚNG TRÊN CÙNG ==================== -->
   <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-night-950/90 backdrop-blur-xl">
@@ -271,7 +315,7 @@
 
       <!-- Tên ứng dụng & Huy hiệu bảo mật -->
       <div class="col-start-2 row-start-1 flex items-center gap-2 min-w-0">
-        <h1 class="text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap">Files Transfer</h1>
+        <h1 class="text-[15px] sm:text-lg font-extrabold tracking-tight whitespace-nowrap">Files Transfer</h1>
         <span class="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
           <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -285,7 +329,7 @@
 
       <!-- Các nút tiện ích: Tên thiết bị, Âm thanh, Sáng/Tối -->
       <div class="col-start-3 row-start-1 sm:row-span-2 flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="editDeviceBtn" type="button" title="Bấm để đổi tên thiết bị của bạn" class="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 px-2 sm:px-2.5 py-1.5 text-xs font-medium hover:border-cyan-500/50 transition-colors max-w-[92px] sm:max-w-[205px]">
+        <button id="editDeviceBtn" type="button" title="Bấm để đổi tên thiết bị của bạn" class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 min-h-[40px] sm:min-h-0 px-2 sm:px-2.5 py-1.5 text-xs font-medium hover:border-cyan-500/50 active:scale-95 transition-all max-w-[82px] sm:max-w-[205px]">
           <span class="h-2 w-2 rounded-full bg-cyan-500 shrink-0"></span>
           <span id="myDeviceNameLabel" class="truncate">Thiết bị của bạn</span>
           <svg class="h-3.5 w-3.5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -293,7 +337,7 @@
           </svg>
         </button>
 
-        <button id="soundToggleBtn" type="button" title="Bật / Tắt âm thanh thông báo" class="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-colors" aria-label="Âm thanh">
+        <button id="soundToggleBtn" type="button" title="Bật / Tắt âm thanh thông báo" class="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 active:scale-95 transition-all" aria-label="Âm thanh">
           <svg id="soundOnIcon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
           </svg>
@@ -303,7 +347,7 @@
           </svg>
         </button>
 
-        <button id="themeToggleBtn" type="button" title="Chuyển chế độ Sáng / Tối" class="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 transition-colors" aria-label="Đổi giao diện Sáng / Tối">
+        <button id="themeToggleBtn" type="button" title="Chuyển chế độ Sáng / Tối" class="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-night-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50 active:scale-95 transition-all" aria-label="Đổi giao diện Sáng / Tối">
           <svg id="sunIcon" class="h-4 w-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
@@ -345,21 +389,21 @@
           <span id="sessionTotalValue" class="font-mono font-bold text-cyan-600 dark:text-cyan-400">0 B</span>
         </div>
 
-        <button id="cancelConnectBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors">
+        <button id="cancelConnectBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 active:scale-95 transition-all">
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
           Hủy kết nối
         </button>
 
-        <button id="retrySignalingBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-colors">
+        <button id="retrySignalingBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 active:scale-95 transition-all">
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           Kết nối lại
         </button>
 
-        <button id="disconnectBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors">
+        <button id="disconnectBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 active:scale-95 transition-all">
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
@@ -381,14 +425,14 @@
   <main class="mx-auto w-full flex-1 grid max-w-7xl grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-12 items-start">
 
     <!-- ==================== CỘT TRÁI: KẾT NỐI & GHÉP ĐÔI THIẾT BỊ ==================== -->
-    <section class="lg:col-span-5 xl:col-span-4 space-y-4">
+    <section id="connectSection" class="lg:col-span-5 xl:col-span-4 space-y-4 lg:block">
       <div class="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-night-900 p-4 sm:p-5 shadow-sm">
         <!-- Tab chọn chế độ kết nối -->
         <div class="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 dark:bg-night-950 p-1">
-          <button id="tabFastBtn" type="button" class="rounded-xl bg-white dark:bg-night-800 px-3 py-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 shadow-sm transition-all">
+          <button id="tabFastBtn" type="button" class="min-h-[44px] sm:min-h-0 rounded-xl bg-white dark:bg-night-800 px-3 py-2.5 sm:py-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 shadow-sm active:scale-[0.98] transition-all">
             Nhanh (Mã & QR)
           </button>
-          <button id="tabManualBtn" type="button" class="rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all">
+          <button id="tabManualBtn" type="button" class="min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2.5 sm:py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 active:scale-[0.98] transition-all">
             Thủ công (Offline/LAN)
           </button>
         </div>
@@ -396,16 +440,16 @@
         <!-- ===== PANEL 1: CHẾ ĐỘ NHANH (PEERJS) ===== -->
         <div id="fastModePanel" class="mt-4 space-y-4">
           <!-- Khối Mã Phòng & QR của bạn -->
-          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-night-950/65 p-4">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-night-950/65 p-3.5 sm:p-4">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">Mã phòng của bạn</span>
-                <span id="roomReadyBadge" class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">
-                  <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <span id="roomReadyBadge" class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap shrink-0">
+                  <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
                   <span>Đang đăng ký...</span>
                 </span>
               </div>
-              <button id="regenRoomBtn" type="button" class="shrink-0 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 transition-colors whitespace-nowrap">
+              <button id="regenRoomBtn" type="button" class="shrink-0 inline-flex items-center gap-1 rounded-lg min-h-[34px] sm:min-h-0 px-2 py-1 text-[11px] font-semibold text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 active:scale-95 transition-all whitespace-nowrap">
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
@@ -414,7 +458,7 @@
             </div>
 
             <!-- Mã 6 ký tự nổi bật (bấm để copy nhanh) -->
-            <button id="roomCodeBoxBtn" type="button" title="Bấm để sao chép mã phòng" class="group mt-2.5 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-night-900 py-3 px-4 hover:border-cyan-500/50 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/25">
+            <button id="roomCodeBoxBtn" type="button" title="Bấm để sao chép mã phòng" class="group mt-2.5 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-night-900 py-3 px-4 hover:border-cyan-500/50 active:scale-[0.99] transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500/25">
               <span id="myRoomCode" class="font-mono text-3xl sm:text-4xl font-extrabold tracking-[0.22em] text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-indigo-500 select-all">------</span>
             </button>
 
@@ -437,10 +481,10 @@
 
               <!-- Bộ chuyển nội dung mã hóa: Mã phòng | Link mời -->
               <div class="mt-3 inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-night-900 p-1">
-                <button id="qrModeCodeBtn" type="button" class="rounded-lg px-3 py-1 text-[11px] font-bold transition-colors">
+                <button id="qrModeCodeBtn" type="button" class="min-h-[38px] sm:min-h-0 rounded-lg px-3.5 py-2 sm:py-1 text-[11px] font-bold transition-colors">
                   Mã phòng
                 </button>
-                <button id="qrModeLinkBtn" type="button" class="rounded-lg px-3 py-1 text-[11px] font-semibold transition-colors">
+                <button id="qrModeLinkBtn" type="button" class="min-h-[38px] sm:min-h-0 rounded-lg px-3.5 py-2 sm:py-1 text-[11px] font-semibold transition-colors">
                   Link mời
                 </button>
               </div>
@@ -454,19 +498,25 @@
               </p>
             </div>
 
-            <!-- Nút sao chép mã & link mời -->
+            <!-- Nút sao chép mã, link mời & chia sẻ nhanh trên di động -->
             <div class="mt-3.5 grid grid-cols-2 gap-2">
-              <button id="copyRoomCodeBtn" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 px-3 py-2.5 text-xs font-semibold hover:border-cyan-500/60 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+              <button id="copyRoomCodeBtn" type="button" class="flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 px-3 py-2.5 text-xs font-semibold hover:border-cyan-500/60 hover:text-cyan-600 dark:hover:text-cyan-400 active:scale-[0.98] transition-all">
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
                 Copy mã phòng
               </button>
-              <button id="copyInviteLinkBtn" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 px-3 py-2.5 text-xs font-semibold hover:border-indigo-500/60 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              <button id="copyInviteLinkBtn" type="button" class="flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 px-3 py-2.5 text-xs font-semibold hover:border-indigo-500/60 hover:text-indigo-600 dark:hover:text-indigo-400 active:scale-[0.98] transition-all">
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                 </svg>
                 Copy link mời
+              </button>
+              <button id="shareInviteBtn" type="button" class="hidden col-span-2 min-h-[44px] items-center justify-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2.5 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 active:scale-[0.98] transition-all">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                Chia sẻ mã & link mời qua ứng dụng
               </button>
             </div>
           </div>
@@ -481,12 +531,12 @@
           <div class="space-y-2.5">
             <label for="remoteCodeInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Nhập mã phòng 6 ký tự (hoặc dán link mời)</label>
             <div class="flex gap-2">
-              <input id="remoteCodeInput" type="text" autocomplete="off" spellcheck="false" placeholder="VD: K7M4P9" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 font-mono text-sm font-bold uppercase tracking-widest placeholder:font-sans placeholder:tracking-normal placeholder:font-normal focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 transition-[border-color,box-shadow]" />
-              <button id="connectFastBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-cyan-500/25 hover:opacity-95 active:scale-[0.98] disabled:opacity-60 transition-all">
+              <input id="remoteCodeInput" type="text" inputmode="text" autocapitalize="characters" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="VD: K7M4P9" class="w-full min-h-[46px] sm:min-h-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 font-mono text-base sm:text-sm font-bold uppercase tracking-widest placeholder:font-sans placeholder:tracking-normal placeholder:font-normal focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 transition-[border-color,box-shadow]" />
+              <button id="connectFastBtn" type="button" class="shrink-0 min-h-[46px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 sm:px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-cyan-500/25 hover:opacity-95 active:scale-[0.98] disabled:opacity-60 transition-all">
                 <span>Kết nối</span>
               </button>
             </div>
-            <button id="openQrScannerBtn" type="button" class="flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-4 py-2.5 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-colors">
+            <button id="openQrScannerBtn" type="button" class="flex min-h-[46px] sm:min-h-0 w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-4 py-2.5 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 active:scale-[0.98] transition-all">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
               </svg>
@@ -504,14 +554,14 @@
           <!-- Chọn vai trò Máy A / Máy B + Làm mới -->
           <div class="flex items-center gap-2">
             <div class="grid flex-1 grid-cols-2 gap-1.5">
-              <button id="manualRoleOfferBtn" type="button" class="rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 transition-colors">
+              <button id="manualRoleOfferBtn" type="button" class="min-h-[42px] sm:min-h-0 rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 active:scale-[0.98] transition-all">
                 Máy A: Tạo Offer
               </button>
-              <button id="manualRoleAnswerBtn" type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 transition-colors">
+              <button id="manualRoleAnswerBtn" type="button" class="min-h-[42px] sm:min-h-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 active:scale-[0.98] transition-all">
                 Máy B: Nhận Offer
               </button>
             </div>
-            <button id="resetManualBtn" type="button" title="Làm mới dữ liệu bắt tay thủ công" class="shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-slate-500 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors" aria-label="Làm mới thủ công">
+            <button id="resetManualBtn" type="button" title="Làm mới dữ liệu bắt tay thủ công" class="shrink-0 flex h-[42px] w-[42px] sm:h-auto sm:w-auto items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-slate-500 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 active:scale-95 transition-all" aria-label="Làm mới thủ công">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
@@ -526,12 +576,12 @@
                   <span class="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-500/15 text-[11px] font-extrabold text-cyan-600 dark:text-cyan-400">1</span>
                   Tạo & gửi mã Offer cho Máy B
                 </span>
-                <button id="createManualOfferBtn" type="button" class="rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition-opacity">
+                <button id="createManualOfferBtn" type="button" class="min-h-[38px] sm:min-h-0 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition-all">
                   Tạo mã Offer
                 </button>
               </div>
               <textarea id="manualOfferOut" readonly rows="3" placeholder="Bấm 'Tạo mã Offer' để sinh dữ liệu kết nối WebRTC..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-300 focus:outline-none resize-none"></textarea>
-              <button id="copyManualOfferBtn" type="button" disabled class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 py-2 text-xs font-semibold disabled:opacity-40 hover:border-cyan-500/60 transition-colors">
+              <button id="copyManualOfferBtn" type="button" disabled class="w-full min-h-[42px] sm:min-h-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 py-2 text-xs font-semibold disabled:opacity-40 hover:border-cyan-500/60 active:scale-[0.98] transition-all">
                 Sao chép mã Offer
               </button>
             </div>
@@ -541,8 +591,8 @@
                 <span class="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">2</span>
                 Dán mã Answer từ Máy B
               </span>
-              <textarea id="manualAnswerIn" rows="3" placeholder="Dán mã Answer nhận được từ Máy B vào đây..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-[11px] focus:border-cyan-500 focus:outline-none resize-none"></textarea>
-              <button id="applyManualAnswerBtn" type="button" class="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors">
+              <textarea id="manualAnswerIn" rows="3" placeholder="Dán mã Answer nhận được từ Máy B vào đây..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-base sm:text-[11px] focus:border-cyan-500 focus:outline-none resize-none"></textarea>
+              <button id="applyManualAnswerBtn" type="button" class="w-full min-h-[44px] sm:min-h-0 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 active:scale-[0.98] transition-all">
                 Hoàn tất kết nối P2P
               </button>
             </div>
@@ -555,8 +605,8 @@
                 <span class="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-500/15 text-[11px] font-extrabold text-cyan-600 dark:text-cyan-400">1</span>
                 Dán mã Offer từ Máy A
               </span>
-              <textarea id="manualOfferIn" rows="3" placeholder="Dán mã Offer từ Máy A vào đây..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-[11px] focus:border-cyan-500 focus:outline-none resize-none"></textarea>
-              <button id="createManualAnswerBtn" type="button" class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 py-2.5 text-xs font-bold text-white hover:opacity-95 transition-opacity">
+              <textarea id="manualOfferIn" rows="3" placeholder="Dán mã Offer từ Máy A vào đây..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-base sm:text-[11px] focus:border-cyan-500 focus:outline-none resize-none"></textarea>
+              <button id="createManualAnswerBtn" type="button" class="w-full min-h-[44px] sm:min-h-0 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 py-2.5 text-xs font-bold text-white hover:opacity-95 active:scale-[0.98] transition-all">
                 Xử lý & Tạo mã Answer
               </button>
             </div>
@@ -567,7 +617,7 @@
                 Gửi mã Answer lại cho Máy A
               </span>
               <textarea id="manualAnswerOut" readonly rows="3" placeholder="Mã Answer sẽ xuất hiện tại đây..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-night-950 p-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-300 focus:outline-none resize-none"></textarea>
-              <button id="copyManualAnswerBtn" type="button" disabled class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 py-2 text-xs font-semibold disabled:opacity-40 hover:border-cyan-500/60 transition-colors">
+              <button id="copyManualAnswerBtn" type="button" disabled class="w-full min-h-[42px] sm:min-h-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 py-2 text-xs font-semibold disabled:opacity-40 hover:border-cyan-500/60 active:scale-[0.98] transition-all">
                 Sao chép mã Answer
               </button>
             </div>
@@ -576,26 +626,31 @@
       </div>
 
       <!-- Thẻ thông tin kỹ thuật & mẹo dùng nhanh -->
-      <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-night-900/65 p-4 text-xs text-slate-600 dark:text-slate-400 space-y-2">
-        <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200">
-          <svg class="h-4 w-4 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <details id="quickTipsCard" class="group rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-night-900/65 p-4 text-xs text-slate-600 dark:text-slate-400">
+        <summary class="flex cursor-pointer list-none items-center justify-between font-bold text-slate-800 dark:text-slate-200 select-none">
+          <span class="flex items-center gap-2">
+            <svg class="h-4 w-4 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Mẹo sử dụng nhanh
+          </span>
+          <svg class="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180 lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
-          Mẹo sử dụng nhanh
-        </div>
-        <ul class="space-y-1.5 list-disc pl-4 leading-relaxed">
+        </summary>
+        <ul class="mt-2.5 space-y-1.5 list-disc pl-4 leading-relaxed">
           <li>Mở 2 tab trình duyệt trên cùng máy để thử gửi file & text ngay lập tức.</li>
           <li>Nhấn <kbd class="rounded bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px]">Ctrl+V</kbd> ở bất kỳ đâu để dán ảnh chụp màn hình và bắn đi ngay.</li>
           <li>Giữ nguyên tab mở trong quá trình truyền file dung lượng lớn (hàng trăm MB đến vài GB).</li>
         </ul>
-      </div>
+      </details>
     </section>
 
     <!-- ==================== CỘT PHẢI: GỬI FILE & BẮN VĂN BẢN ==================== -->
-    <section class="lg:col-span-7 xl:col-span-8 space-y-5">
+    <section id="workspaceSection" class="hidden lg:block lg:col-span-7 xl:col-span-8 space-y-5">
 
       <!-- ===== KHU VỰC 1: KÉO THẢ & HÀNG ĐỢI TRUYỀN FILE ===== -->
-      <div class="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-night-900 p-4 sm:p-5 shadow-sm">
+      <div id="fileTransferCard" class="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-night-900 p-4 sm:p-5 shadow-sm lg:block">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-2.5">
             <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
@@ -610,7 +665,7 @@
           </div>
 
           <!-- Công tắc tự động tải xuống khi nhận xong -->
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-night-950 px-3 py-1.5">
+          <label class="inline-flex min-h-[40px] sm:min-h-0 items-center gap-2.5 cursor-pointer select-none rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-night-950 px-3 py-1.5">
             <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Tự động tải khi nhận xong</span>
             <span class="relative inline-flex items-center">
               <input id="autoDownloadToggle" type="checkbox" checked class="peer sr-only" />
@@ -621,15 +676,16 @@
         </div>
 
         <!-- Vùng Dropzone chọn / kéo thả nhiều file -->
-        <div id="fileDropzone" role="button" tabindex="0" class="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-night-950/55 px-6 py-8 text-center transition-[border-color,opacity] hover:border-cyan-500 hover:bg-cyan-500/[0.04] cursor-pointer">
+        <div id="fileDropzone" role="button" tabindex="0" class="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-night-950/55 px-5 py-9 sm:px-6 sm:py-8 text-center active:scale-[0.99] transition-[border-color,opacity,transform] hover:border-cyan-500 hover:bg-cyan-500/[0.04] cursor-pointer">
           <input id="fileInput" type="file" multiple class="hidden" />
           <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500/15 to-indigo-500/15 text-cyan-600 dark:text-cyan-400 group-hover:scale-105 transition-transform">
             <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
           </div>
-          <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Kéo thả file vào đây hoặc bấm để chọn nhiều file</p>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Hỗ trợ mọi định dạng (Video 4K, ảnh RAW, ZIP, APK, PDF...) • Dán ảnh trực tiếp bằng <span class="font-mono font-semibold text-cyan-600 dark:text-cyan-400">Ctrl+V</span></p>
+          <p class="sm:hidden text-sm font-bold text-slate-800 dark:text-slate-100">Chạm vào đây để chọn ảnh, video hoặc file</p>
+          <p class="hidden sm:block text-sm font-bold text-slate-800 dark:text-slate-100">Kéo thả file vào đây hoặc bấm để chọn nhiều file</p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Hỗ trợ mọi định dạng (Video 4K, ảnh RAW, ZIP, APK, PDF...)<span class="hidden sm:inline"> • Dán ảnh trực tiếp bằng <span class="font-mono font-semibold text-cyan-600 dark:text-cyan-400">Ctrl+V</span></span></p>
           <span id="dropzoneLockHint" class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
             <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
             Hãy kết nối hai thiết bị trước khi gửi file
@@ -640,10 +696,10 @@
         <div class="mt-4">
           <div class="flex items-center justify-between mb-2.5">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Danh sách truyền file (<span id="fileCountLabel">0</span>)</span>
-            <button id="clearCompletedFilesBtn" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-rose-500 transition-colors">Dọn danh sách đã xong</button>
+            <button id="clearCompletedFilesBtn" type="button" class="hidden shrink-0 whitespace-nowrap min-h-[34px] sm:min-h-0 px-2 text-xs font-semibold text-slate-500 hover:text-rose-500 transition-colors">Dọn danh sách đã xong</button>
           </div>
 
-          <div id="fileTransferList" class="space-y-2.5 max-h-[340px] overflow-y-auto custom-scroll pr-1">
+          <div id="fileTransferList" class="space-y-2.5 max-h-[38dvh] lg:max-h-[340px] overflow-y-auto custom-scroll pr-1">
             <div id="emptyFileState" class="rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/50 dark:bg-night-950/35 py-7 text-center text-xs text-slate-400">
               Chưa có file nào được gửi hoặc nhận trong phiên này.
             </div>
@@ -652,7 +708,7 @@
       </div>
 
       <!-- ===== KHU VỰC 2: BẮN VĂN BẢN & CLIPBOARD TỨC THÌ ===== -->
-      <div class="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-night-900 p-4 sm:p-5 shadow-sm flex flex-col">
+      <div id="textDropCard" class="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-night-900 p-4 sm:p-5 shadow-sm flex flex-col lg:flex">
         <div class="flex items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2.5">
             <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
@@ -665,13 +721,13 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">Đồng bộ đường link, đoạn mã, ghi chú tức thì giữa PC & điện thoại</p>
             </div>
           </div>
-          <button id="clearTextFeedBtn" type="button" class="hidden rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-rose-500 transition-colors">
+          <button id="clearTextFeedBtn" type="button" class="hidden shrink-0 whitespace-nowrap min-h-[34px] sm:min-h-0 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-rose-500 transition-colors">
             Xóa lịch sử
           </button>
         </div>
 
         <!-- Dòng thời gian (Feed) tin nhắn -->
-        <div id="textFeed" class="custom-scroll flex-1 min-h-[180px] max-h-[340px] overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-night-950/55 p-3.5 space-y-3">
+        <div id="textFeed" class="custom-scroll flex-1 min-h-[240px] max-h-[44dvh] lg:min-h-[180px] lg:max-h-[340px] overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-night-950/55 p-3.5 space-y-3">
           <div id="emptyTextState" class="flex h-36 flex-col items-center justify-center text-center text-xs text-slate-400">
             <svg class="mb-2 h-8 w-8 text-slate-300 dark:text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -684,14 +740,14 @@
         <!-- Khung soạn & bắn văn bản -->
         <div class="mt-3.5 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
           <div class="relative flex-1">
-            <textarea id="textInput" rows="2" placeholder="Nhập văn bản, dán link hoặc đoạn code... (Enter để gửi, Shift+Enter xuống dòng)" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 pr-11 text-sm focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 resize-none"></textarea>
-            <button id="pasteTextBtn" type="button" title="Dán nhanh từ Clipboard" class="absolute right-2.5 bottom-2.5 rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-cyan-500 transition-colors">
+            <textarea id="textInput" rows="2" enterkeyhint="enter" placeholder="Nhập văn bản, dán link hoặc đoạn code..." class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-night-950 px-3.5 py-2.5 pr-12 text-base sm:text-sm focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 resize-none"></textarea>
+            <button id="pasteTextBtn" type="button" title="Dán nhanh từ Clipboard" class="absolute right-2 bottom-2 flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-cyan-500 active:scale-95 transition-all">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
             </button>
           </div>
-          <button id="sendTextBtn" type="button" class="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.98] disabled:opacity-60 transition-all sm:h-[62px]">
+          <button id="sendTextBtn" type="button" class="flex min-h-[48px] sm:min-h-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.98] disabled:opacity-60 transition-all sm:h-[62px]">
             <span>Gửi ngay</span>
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -703,9 +759,44 @@
   </main>
 
   <!-- ==================== CHÂN TRANG ==================== -->
-  <footer class="mx-auto w-full max-w-7xl px-4 pb-8 pt-2 sm:px-6 text-center text-xs text-slate-500 dark:text-slate-500">
+  <footer class="mx-auto w-full max-w-7xl px-4 pb-24 lg:pb-8 pt-2 sm:px-6 text-center text-xs text-slate-500 dark:text-slate-500">
     Files Transfer • Truyền dữ liệu trực tiếp trình duyệt-tới-trình duyệt qua WebRTC DataChannel (DTLS/SCTP). Không lưu trữ file trên bất kỳ máy chủ nào.
   </footer>
+
+  <!-- ==================== THANH ĐIỀU HƯỚNG DƯỚI CÙNG CHO DI ĐỘNG (< 1024px) ==================== -->
+  <nav id="mobileBottomNav" aria-label="Điều hướng di động" class="fixed bottom-0 inset-x-0 z-40 lg:hidden border-t border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-night-900/95 backdrop-blur-xl px-3 pt-1.5 pb-safe-nav shadow-[0_-6px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.38)]">
+    <div class="mx-auto grid max-w-md grid-cols-3 gap-1.5">
+      <button id="mobileTabConnectBtn" type="button" aria-selected="true" class="relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 font-bold active:scale-95 transition-all">
+        <span class="relative">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <span id="mobileConnDot" class="hidden absolute -top-0.5 -right-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-night-900"></span>
+        </span>
+        <span class="text-[11px] leading-tight">Kết nối</span>
+      </button>
+
+      <button id="mobileTabFilesBtn" type="button" aria-selected="false" class="relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-semibold active:scale-95 transition-all">
+        <span class="relative">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <span id="mobileFileBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-cyan-500 text-[10px] font-extrabold text-white">0</span>
+        </span>
+        <span class="text-[11px] leading-tight">Gửi file</span>
+      </button>
+
+      <button id="mobileTabTextBtn" type="button" aria-selected="false" class="relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-semibold active:scale-95 transition-all">
+        <span class="relative">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+          <span id="mobileTextBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-indigo-500 text-[10px] font-extrabold text-white">0</span>
+        </span>
+        <span class="text-[11px] leading-tight">Văn bản</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- ==================== TOÀN BỘ LOGIC ỨNG DỤNG WEBRTC P2P ==================== -->
   <script>
@@ -807,6 +898,11 @@
         qrRafId: null,
         qrLastScanTs: 0,
 
+        // Trạng thái điều hướng di động
+        mobileTab: 'connect', // 'connect' | 'files' | 'text'
+        unreadFiles: 0,
+        unreadTexts: 0,
+
         // Bộ đếm kéo thả toàn trang
         dragDepth: 0,
       };
@@ -817,6 +913,7 @@
       const $ = (id) => document.getElementById(id);
 
       const els = {
+        themeColorMeta: $('themeColorMeta'),
         myDeviceNameLabel: $('myDeviceNameLabel'),
         editDeviceBtn: $('editDeviceBtn'),
         soundToggleBtn: $('soundToggleBtn'),
@@ -842,6 +939,20 @@
         retrySignalingBtn: $('retrySignalingBtn'),
         disconnectBtn: $('disconnectBtn'),
 
+        connectSection: $('connectSection'),
+        workspaceSection: $('workspaceSection'),
+        fileTransferCard: $('fileTransferCard'),
+        textDropCard: $('textDropCard'),
+        quickTipsCard: $('quickTipsCard'),
+
+        mobileBottomNav: $('mobileBottomNav'),
+        mobileTabConnectBtn: $('mobileTabConnectBtn'),
+        mobileTabFilesBtn: $('mobileTabFilesBtn'),
+        mobileTabTextBtn: $('mobileTabTextBtn'),
+        mobileConnDot: $('mobileConnDot'),
+        mobileFileBadge: $('mobileFileBadge'),
+        mobileTextBadge: $('mobileTextBadge'),
+
         tabFastBtn: $('tabFastBtn'),
         tabManualBtn: $('tabManualBtn'),
         fastModePanel: $('fastModePanel'),
@@ -860,6 +971,7 @@
         qrModeHint: $('qrModeHint'),
         copyRoomCodeBtn: $('copyRoomCodeBtn'),
         copyInviteLinkBtn: $('copyInviteLinkBtn'),
+        shareInviteBtn: $('shareInviteBtn'),
         remoteCodeInput: $('remoteCodeInput'),
         connectFastBtn: $('connectFastBtn'),
         openQrScannerBtn: $('openQrScannerBtn'),
@@ -1242,6 +1354,81 @@
        * 4. CẬP NHẬT TRẠNG THÁI GIAO DIỆN & TẠO MÃ QR
        * ========================================================================= */
 
+      function syncThemeColorMeta() {
+        if (!els.themeColorMeta) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        els.themeColorMeta.setAttribute('content', isDark ? '#070b14' : '#f8fafc');
+      }
+
+      function syncModalBodyLock() {
+        const modals = [els.qrScannerModal, els.imageLightbox, els.qrZoomModal, els.renameModal];
+        const anyOpen = modals.some((m) => m && !m.classList.contains('hidden'));
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
+      }
+
+      function updateMobileNavBadges() {
+        if (els.mobileConnDot) {
+          els.mobileConnDot.classList.toggle('hidden', !state.isConnected);
+        }
+        if (els.mobileFileBadge) {
+          const showFiles = state.unreadFiles > 0;
+          els.mobileFileBadge.textContent = state.unreadFiles > 9 ? '9+' : String(state.unreadFiles);
+          els.mobileFileBadge.classList.toggle('hidden', !showFiles);
+          els.mobileFileBadge.classList.toggle('inline-flex', showFiles);
+        }
+        if (els.mobileTextBadge) {
+          const showTexts = state.unreadTexts > 0;
+          els.mobileTextBadge.textContent = state.unreadTexts > 9 ? '9+' : String(state.unreadTexts);
+          els.mobileTextBadge.classList.toggle('hidden', !showTexts);
+          els.mobileTextBadge.classList.toggle('inline-flex', showTexts);
+        }
+      }
+
+      function setMobileTab(tab, scrollTop = true) {
+        if (!['connect', 'files', 'text'].includes(tab)) tab = 'connect';
+        state.mobileTab = tab;
+
+        if (els.connectSection && els.workspaceSection && els.fileTransferCard && els.textDropCard) {
+          if (tab === 'connect') {
+            els.connectSection.classList.remove('hidden');
+            els.workspaceSection.classList.add('hidden');
+            els.fileTransferCard.classList.remove('hidden');
+            els.textDropCard.classList.remove('hidden');
+          } else if (tab === 'files') {
+            els.connectSection.classList.add('hidden');
+            els.workspaceSection.classList.remove('hidden');
+            els.fileTransferCard.classList.remove('hidden');
+            els.textDropCard.classList.add('hidden');
+            state.unreadFiles = 0;
+          } else {
+            els.connectSection.classList.add('hidden');
+            els.workspaceSection.classList.remove('hidden');
+            els.fileTransferCard.classList.add('hidden');
+            els.textDropCard.classList.remove('hidden');
+            state.unreadTexts = 0;
+          }
+        }
+
+        const activeBtnCls = 'relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 font-bold active:scale-95 transition-all';
+        const inactiveBtnCls = 'relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-semibold active:scale-95 transition-all';
+        const pairs = [
+          ['connect', els.mobileTabConnectBtn],
+          ['files', els.mobileTabFilesBtn],
+          ['text', els.mobileTabTextBtn],
+        ];
+        for (const [key, btn] of pairs) {
+          if (!btn) continue;
+          const isActive = key === tab;
+          btn.className = isActive ? activeBtnCls : inactiveBtnCls;
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+
+        updateMobileNavBadges();
+        if (scrollTop && window.innerWidth < 1024) {
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+        }
+      }
+
       function updatePingBadge(rtt) {
         if (!Number.isFinite(rtt)) {
           els.pingValue.textContent = '-- ms';
@@ -1262,28 +1449,28 @@
         if (!els.roomReadyBadge) return;
         const map = {
           init: {
-            cls: 'inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300',
-            dot: 'h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse',
+            cls: 'inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap shrink-0',
+            dot: 'h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse shrink-0',
             label: 'Đang đăng ký...',
           },
           waiting: {
-            cls: 'inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400',
-            dot: 'h-1.5 w-1.5 rounded-full bg-emerald-500',
+            cls: 'inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0',
+            dot: 'h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0',
             label: 'Sẵn sàng',
           },
           connecting: {
-            cls: 'inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-400',
-            dot: 'h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse',
+            cls: 'inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-400 whitespace-nowrap shrink-0',
+            dot: 'h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shrink-0',
             label: 'Đang ghép đôi...',
           },
           connected: {
-            cls: 'inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400',
-            dot: 'h-1.5 w-1.5 rounded-full bg-emerald-500',
+            cls: 'inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0',
+            dot: 'h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0',
             label: 'Đã kết nối',
           },
           error: {
-            cls: 'inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400',
-            dot: 'h-1.5 w-1.5 rounded-full bg-rose-500',
+            cls: 'inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap shrink-0',
+            dot: 'h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0',
             label: 'Mất tín hiệu',
           },
         };
@@ -1403,8 +1590,8 @@
       }
 
       function updateQrModeToggleUI() {
-        const activeCls = 'rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-3 py-1 text-[11px] font-bold text-white shadow-sm transition-colors';
-        const inactiveCls = 'rounded-lg px-3 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+        const activeCls = 'min-h-[38px] sm:min-h-0 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-3.5 py-2 sm:py-1 text-[11px] font-bold text-white shadow-sm transition-colors';
+        const inactiveCls = 'min-h-[38px] sm:min-h-0 rounded-lg px-3.5 py-2 sm:py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
 
         if (state.qrPayloadMode === 'link') {
           els.qrModeLinkBtn.className = activeCls;
@@ -1566,6 +1753,7 @@
           els.qrZoomPayload.textContent = `Đang mã hóa: ${state.currentQrPayload}`;
           els.qrZoomModal.classList.remove('hidden');
           els.qrZoomModal.classList.add('flex');
+          syncModalBodyLock();
         } catch (err) {
           showToast('Không thể phóng to mã QR.', 'error');
         }
@@ -1574,6 +1762,7 @@
       function closeQrZoomModal() {
         els.qrZoomModal.classList.add('hidden');
         els.qrZoomModal.classList.remove('flex');
+        syncModalBodyLock();
       }
 
       function addSessionBytes(bytes) {
@@ -1972,6 +2161,10 @@
         );
         playSound('connect');
         showToast('Đã kết nối P2P trực tiếp thành công!', 'success');
+        updateMobileNavBadges();
+        if (window.innerWidth < 1024 && state.mobileTab === 'connect') {
+          setMobileTab('files');
+        }
 
         sendControlJSON({ type: 'hello', name: state.myDeviceName });
 
@@ -2042,6 +2235,7 @@
         state.isSendingFile = false;
         state.remoteDeviceName = 'Thiết bị từ xa';
         updateFileListMeta();
+        updateMobileNavBadges();
 
         if (state.peer && !state.peer.destroyed) {
           setWaitingOrRecoveringStatus();
@@ -3217,6 +3411,10 @@
 
         renderFileCard(record);
         updateFileListMeta();
+        if (window.innerWidth < 1024 && state.mobileTab !== 'files') {
+          state.unreadFiles++;
+          updateMobileNavBadges();
+        }
       }
 
       function handleIncomingFileChunk(chunk, byteLength) {
@@ -3467,9 +3665,9 @@
           if (actionSlot) {
             let actionHtml = '';
             if (record.status === 'queued' || record.status === 'active') {
-              actionHtml = `<button type="button" data-cancel-id="${record.id}" class="shrink-0 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors">Hủy</button>`;
+              actionHtml = `<button type="button" data-cancel-id="${record.id}" class="shrink-0 min-h-[36px] sm:min-h-0 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 active:scale-95 transition-all">Hủy</button>`;
             } else if (record.status === 'done' && record.direction === 'in' && record.blobUrl) {
-              actionHtml = `<button type="button" data-download-id="${record.id}" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Tải xuống</button>`;
+              actionHtml = `<button type="button" data-download-id="${record.id}" class="shrink-0 min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 active:scale-95 transition-all shadow-sm"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Tải xuống</button>`;
             } else if (record.status === 'done' && record.direction === 'out') {
               actionHtml = `<span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-emerald-500"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Xong</span>`;
             }
@@ -3508,7 +3706,7 @@
           <div class="group relative max-w-[92%] sm:max-w-[85%] rounded-2xl border px-3.5 py-2.5 shadow-sm ${bubbleClass}">
             <div class="whitespace-pre-wrap break-words text-sm leading-relaxed">${linkifyText(text)}</div>
             <div class="mt-2 flex justify-end border-t border-slate-200/60 dark:border-slate-700/60 pt-1.5">
-              <button type="button" class="copy-msg-btn inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+              <button type="button" class="copy-msg-btn inline-flex min-h-[34px] sm:min-h-0 items-center gap-1 rounded-lg px-2.5 py-1.5 sm:py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 hover:text-cyan-600 dark:hover:text-cyan-400 active:scale-95 transition-all">
                 <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
@@ -3536,6 +3734,10 @@
 
         els.textFeed.appendChild(wrapper);
         els.textFeed.scrollTop = els.textFeed.scrollHeight;
+        if (!isOut && window.innerWidth < 1024 && state.mobileTab !== 'text') {
+          state.unreadTexts++;
+          updateMobileNavBadges();
+        }
       }
 
       async function sendTextDrop() {
@@ -3551,6 +3753,7 @@
         state.isSendingText = true;
         els.sendTextBtn.disabled = true;
         els.textInput.value = '';
+        els.textInput.style.height = '';
 
         const id = uid();
         const ts = Date.now();
@@ -3608,6 +3811,7 @@
         state.qrScannerOpen = true;
         els.qrScannerModal.classList.remove('hidden');
         els.qrScannerModal.classList.add('flex');
+        syncModalBodyLock();
         els.qrCameraError.classList.add('hidden');
         els.qrCameraError.classList.remove('flex');
 
@@ -3717,6 +3921,7 @@
         els.qrVideo.srcObject = null;
         els.qrScannerModal.classList.add('hidden');
         els.qrScannerModal.classList.remove('flex');
+        syncModalBodyLock();
       }
 
       async function collectDroppedFiles(dataTransfer) {
@@ -3786,6 +3991,7 @@
       function bindEvents() {
         els.themeToggleBtn.addEventListener('click', () => {
           const isDark = document.documentElement.classList.toggle('dark');
+          syncThemeColorMeta();
           try { localStorage.setItem('p2pdrop_theme', isDark ? 'dark' : 'light'); } catch (_) {}
         });
 
@@ -3801,11 +4007,13 @@
           els.deviceNameInput.value = state.myDeviceName;
           els.renameModal.classList.remove('hidden');
           els.renameModal.classList.add('flex');
+          syncModalBodyLock();
           setTimeout(() => els.deviceNameInput.focus(), 50);
         });
         const closeRename = () => {
           els.renameModal.classList.add('hidden');
           els.renameModal.classList.remove('flex');
+          syncModalBodyLock();
         };
         els.cancelRenameBtn.addEventListener('click', closeRename);
         els.renameModal.addEventListener('click', (e) => {
@@ -3842,20 +4050,25 @@
           initFastPeer(state.myRoomCode || generateRoomCode(), false, false);
         });
 
+        // Điều hướng di động dưới cùng
+        if (els.mobileTabConnectBtn) els.mobileTabConnectBtn.addEventListener('click', () => setMobileTab('connect'));
+        if (els.mobileTabFilesBtn) els.mobileTabFilesBtn.addEventListener('click', () => setMobileTab('files'));
+        if (els.mobileTabTextBtn) els.mobileTabTextBtn.addEventListener('click', () => setMobileTab('text'));
+
         // Chuyển tab Chế độ Nhanh / Thủ công
         els.tabFastBtn.addEventListener('click', () => {
           state.activeMode = 'fast';
           els.fastModePanel.classList.remove('hidden');
           els.manualModePanel.classList.add('hidden');
-          els.tabFastBtn.className = 'rounded-xl bg-white dark:bg-night-800 px-3 py-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 shadow-sm transition-all';
-          els.tabManualBtn.className = 'rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+          els.tabFastBtn.className = 'min-h-[44px] sm:min-h-0 rounded-xl bg-white dark:bg-night-800 px-3 py-2.5 sm:py-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 shadow-sm active:scale-[0.98] transition-all';
+          els.tabManualBtn.className = 'min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2.5 sm:py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 active:scale-[0.98] transition-all';
         });
         els.tabManualBtn.addEventListener('click', () => {
           state.activeMode = 'manual';
           els.manualModePanel.classList.remove('hidden');
           els.fastModePanel.classList.add('hidden');
-          els.tabManualBtn.className = 'rounded-xl bg-white dark:bg-night-800 px-3 py-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 shadow-sm transition-all';
-          els.tabFastBtn.className = 'rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+          els.tabManualBtn.className = 'min-h-[44px] sm:min-h-0 rounded-xl bg-white dark:bg-night-800 px-3 py-2.5 sm:py-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 shadow-sm active:scale-[0.98] transition-all';
+          els.tabFastBtn.className = 'min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2.5 sm:py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 active:scale-[0.98] transition-all';
         });
 
         // Tạo mã phòng mới (hủy auto-join cũ & dọn ?join= khỏi URL)
@@ -3923,6 +4136,30 @@
           );
         });
 
+        if (els.shareInviteBtn) {
+          els.shareInviteBtn.addEventListener('click', async () => {
+            if (typeof navigator.share !== 'function') return;
+            const info = getShareableInviteInfo(state.myRoomCode);
+            const shareData = info.isValidHttpUrl
+              ? {
+                  title: 'Files Transfer',
+                  text: `Kết nối P2P với tôi qua mã phòng ${state.myRoomCode}:`,
+                  url: info.url,
+                }
+              : {
+                  title: 'Files Transfer',
+                  text: `Mã phòng Files Transfer của tôi: ${state.myRoomCode}`,
+                };
+            try {
+              await navigator.share(shareData);
+            } catch (err) {
+              if (err && err.name !== 'AbortError') {
+                showToast('Không thể mở hộp thoại chia sẻ hệ thống.', 'warning');
+              }
+            }
+          });
+        }
+
         // Tự động trích xuất mã 6 ký tự khi dán link mời vào ô nhập
         els.remoteCodeInput.addEventListener('paste', (e) => {
           const pasted = e.clipboardData && e.clipboardData.getData('text');
@@ -3950,14 +4187,14 @@
         els.manualRoleOfferBtn.addEventListener('click', () => {
           els.manualOfferFlow.classList.remove('hidden');
           els.manualAnswerFlow.classList.add('hidden');
-          els.manualRoleOfferBtn.className = 'rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 transition-colors';
-          els.manualRoleAnswerBtn.className = 'rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 transition-colors';
+          els.manualRoleOfferBtn.className = 'min-h-[42px] sm:min-h-0 rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 active:scale-[0.98] transition-all';
+          els.manualRoleAnswerBtn.className = 'min-h-[42px] sm:min-h-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 active:scale-[0.98] transition-all';
         });
         els.manualRoleAnswerBtn.addEventListener('click', () => {
           els.manualAnswerFlow.classList.remove('hidden');
           els.manualOfferFlow.classList.add('hidden');
-          els.manualRoleAnswerBtn.className = 'rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 transition-colors';
-          els.manualRoleOfferBtn.className = 'rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 transition-colors';
+          els.manualRoleAnswerBtn.className = 'min-h-[42px] sm:min-h-0 rounded-xl border border-cyan-500 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 active:scale-[0.98] transition-all';
+          els.manualRoleOfferBtn.className = 'min-h-[42px] sm:min-h-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:border-slate-400 active:scale-[0.98] transition-all';
         });
         els.resetManualBtn.addEventListener('click', resetManualFlow);
 
@@ -3982,11 +4219,16 @@
 
         const promptConnectForDropzone = () => {
           showToast('Hãy kết nối hai thiết bị trước khi gửi file.', 'warning');
+          if (window.innerWidth < 1024) {
+            setMobileTab('connect', false);
+          }
           if (state.activeMode !== 'fast') {
             els.tabFastBtn.click();
           }
-          els.remoteCodeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          els.remoteCodeInput.focus();
+          setTimeout(() => {
+            els.remoteCodeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            els.remoteCodeInput.focus();
+          }, 40);
         };
 
         els.fileDropzone.addEventListener('click', () => {
@@ -4099,6 +4341,7 @@
               els.lightboxCaption.textContent = `${rec.name} (${formatBytes(rec.size)})`;
               els.imageLightbox.classList.remove('hidden');
               els.imageLightbox.classList.add('flex');
+              syncModalBodyLock();
             }
           }
         });
@@ -4117,10 +4360,15 @@
           updateFileListMeta();
         });
 
-        // Bắn văn bản
+        // Bắn văn bản (trên thiết bị cảm ứng: Enter xuống dòng, chạm nút "Gửi ngay" để gửi; trên desktop: Enter gửi)
         els.sendTextBtn.addEventListener('click', sendTextDrop);
+        els.textInput.addEventListener('input', () => {
+          els.textInput.style.height = 'auto';
+          els.textInput.style.height = Math.min(els.textInput.scrollHeight, 120) + 'px';
+        });
         els.textInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && !e.shiftKey) {
+          const isCoarsePointer = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+          if (e.key === 'Enter' && !e.shiftKey && !isCoarsePointer) {
             e.preventDefault();
             sendTextDrop();
           }
@@ -4157,6 +4405,7 @@
           els.imageLightbox.classList.add('hidden');
           els.imageLightbox.classList.remove('flex');
           els.lightboxImg.src = '';
+          syncModalBodyLock();
         };
         els.closeLightboxBtn.addEventListener('click', closeLightbox);
         els.imageLightbox.addEventListener('click', (e) => {
@@ -4214,6 +4463,7 @@
           if (savedTheme === 'light') {
             document.documentElement.classList.remove('dark');
           }
+          syncThemeColorMeta();
           const savedSound = localStorage.getItem('p2pdrop_sound');
           if (savedSound === '0') {
             state.soundEnabled = false;
@@ -4226,6 +4476,15 @@
             els.autoDownloadToggle.checked = false;
           }
         } catch (_) {}
+
+        if (els.quickTipsCard) {
+          els.quickTipsCard.open = window.innerWidth >= 1024;
+        }
+        if (els.shareInviteBtn && typeof navigator.share === 'function') {
+          els.shareInviteBtn.classList.remove('hidden');
+          els.shareInviteBtn.classList.add('flex');
+        }
+        setMobileTab('connect', false);
 
         try {
           state.myDeviceName = localStorage.getItem('p2pdrop_device_name') || detectDefaultDeviceName();
